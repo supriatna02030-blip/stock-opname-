@@ -146,6 +146,7 @@ td input{margin:0;padding:5px;min-height:34px;min-width:60px;text-align:center}
 <div id="reader"></div><p id="readerStatus"></p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px">
 <button class="btn-aksi" onclick="loadItems()">📥 Load Template</button>
+<button class="btn-aksi" onclick="loadItems(templateFestive,'Item Festive')">🎉 Item Festive</button>
 <button class="btn-tambah" onclick="tambahProdukManual()">➕ Produk</button>
 <button class="btn-aksi" onclick="copyOHShiftSebelumnya()">📋 Ambil OH Sebelumnya</button>
 <button class="btn-aksi" onclick="simpanOpname()">💾 Simpan</button>
@@ -223,7 +224,7 @@ escapeHTML=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,
 safeId=s=>String(s).replace(/[^a-zA-Z0-9_-]/g,"_"),
 csvEscape=v=>`"${String(v??"").replace(/"/g,'""')}"`,
 selisih=x=>N(x.fisik)-N(x.oh),
-cocok=(x,k)=>!k||x.nama.toLowerCase().includes(k)||x.kode.toLowerCase().includes(k);
+cocok=(x,k)=>!k||x.nama.toLowerCase().includes(k)||x.kode.toLowerCase().includes(k)||(x.bc||"").includes(k);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=23").catch(()=>{});
 
 let html5QrCode=null,keyAktif=null,ruangAktif=null,userLogin=null,timer=null,
@@ -239,6 +240,18 @@ const templateShift=[
 ["GULA",[["401698","PSM Gula Premium 1kg"],["405970","Rose Brand Gula Tebu premium 1kg"],["466054","Gula vigula kristal putih 1kg"],["221587","Gulaku gula tebu premium"],["406643","GMP Gula Kristal putih 1kg"]]],
 ["MINYAK",[["113079","Tropical myk grg pet 2L"],["451350","Tropical myk grg pet 1,5L"],["61132","Tropical myk grg pet 1L"],["195673","sania mnyk grg pch 1L"],["211141","Bimoli myk pch grg 1L"],["6965","Barco myk grg pch 1L"],["244111","SunCo myk grg pch 2L"],["156747","Filma myk grg pch 2L"],["192730","Bimoli myk grg pch 2L"],["113222","Fortune myk grg pch 2L"],["195674","Sania myk grg pch 2L"],["211378","Bimoli myk grg spesial pch 2L"],["121905","Sovia myk grg pch 2L"],["437794","Harumnas myk grg pch 2L"],["433436","Camar myk grg pch 2L"],["123332","Alfamart myk grg pch 2L"],["453308","Vipco myk 2L"],["45258","Merah pth myk 2L"],["436397","ikan dorang myk grng kelapa"]]]
 ].flatMap(([kategori,a])=>a.map(([kode,nama])=>({kategori,kode,nama,oh:"0",fisik:"0",harga:"0"})));
+
+/* ITEM FESTIVE (RAK ZT1) — format: [PLU, nama, barcode] */
+const templateFestive=[
+["BISKUIT / COOKIES KALENG",[["374","KG AST BISC RED CAN 1600G","888816660355"],["375","KG AST BISC RED MINI CAN 650G","888816660361"],["424","MD BUT COOKIES BLUE CAN 454G","888816698955"],["435","ROYAL CHOICE BUT CKS CAN 480G","888600101229"],["436","ASTOR DOUBLE CHOC CAN 330G","888600103802"],["539","ROMA BISC KELAPA CAN 345G","888600101208"],["110782","GOOD TIME AST CAN 120G","888601521226"],["113354","GERY BUTTER COOKIES CAN 300G","899277531903"],["115260","GERY EGG ROLL CAN 210G","899277531904"],["118312","GOOD TIME AST COOKIES CAN 210G","888601521250"],["120857","KG CLASSIC CAN 250G","888816660785"],["123550","SERENA CHEESE COOKIES CAN 454G","888816660738"],["194660","ARNOTT'S VENEZIA CAN 220G","888601572640"],["420686","MD SELEC BISC GOLD AST CAN 800G","888816698974"],["427","MD SERENA EGGROLL MINI 300G","888816699005"],["115255","OREO SELECTION CAN 276G","762230003011"],["577","REGAL MARIE CAN 550G","899303911550"],["113537","NS LEMONIA COOKIES CAN 650G","888816633694"],["220427","OREO FESTIVE BOX 213.2G","762221028818"],["446104","NS WALENS ASSORTED BISC 600G","888816635071"],["441257","IMPERIAL CREME BLBERRY CAN 144G","8991102983754"],["435060","KINO NASTAR CAN 20X7G","899294212096"],["436598","PAROTI NASTAR 250G","257969999001"],["441194","PAROTI DARK CHOCO 250G","257969999004"],["441040","BISKIES GIFT PACK 192G","899164900082"],["441908","KOKOLA HAPPY MIX 350G","899838918531"],["465685","KARTIKA TOAST PUF CHO CAN 120G","899515480292"],["447185","ROMA KELAPA CREAM PCH 28X9.5G","899600131419"],["447318","BETTER FUN BITES PCH 24X10G","899600131713"]]],
+["WAFER / WAFER ROLL",[["395","NS WFR CHOCOLATE CAN 570G","888816633703"],["103898","TANGO WFR CHOCO CAN 220G","899110237430"],["391","NS AST YELLOW CAN 650G","888816633698"],["118311","CHOCOLATOS GOLD EDT CAN 350G","899277531173"],["120854","RICHEESE WFR NABATI CAN 226G","899317553525"],["219764","GERY WFR ROLL CAN 350G","899277531101"],["220006","NS WFR CHOCOLATE CAN 200G","888816699532"],["264684","TANGO WFR VANILLA CAN 220G","899110237770"],["405044","NEXTAR CKS PNAPPLE CAN 126G","899317554026"],["408373","NABATI PINK LAVA CAN 240G","899317554495"],["413301","WAFELLO CHO BLAST CAN 234G","899600135086"],["429578","ASTOR CHOCO CAN 156G","899600135220"],["408362","KG WAFER STICK 500G","888816661070"],["440809","NABATI GOGUMA CAN 240G","899317555882"],["430829","WAFELLO CHOCO PCH 234G","899600135746"],["401596","ALFAMART WFRROL CHO TPL 500G","899401600641"],["438744","TANGO WAFFLE COOKIEZ BOX 12X25G","899110238533"],["441041","TANGO WFL CHOCO HZL 150G","899110213102"],["441216","GIZZI WFR CKT KRM KEJU CAN 240G","899720430028"],["447146","TANGO WFL CHOCO HZL CAN 95G","899110201255"],["465684","TANGO WFR MILKY CHOCO CAN 200G","899110201016"],["465686","CHOCOLATOS WFR ROLL CAN 310G","899277510058"],["220013","RICHOCO WFR NABATI CAN 226G","899317553781"],["433751","APOLLO ROKA WFRBALL CHO 50S","955540120327"],["465775","POCKY LOVE PACK 2X45G","899004400049"],["465697","LOTTE CHOCOPIE MLW 12X28G","899033381112"],["408771","BENG-BENG SHAREIT PCH 25X9.5G","899600135598"],["447535","NYAM-NYAM SMILEY CHO PCH 140G","899475502065"]]],
+["NATA DE COCO / JELLY / DESSERT",[["113429","WONGCOCO NDC DUGAN 1KG","899828841000"],["115074","PRIMARASA FRT COCKTAIL CUP 220ML","899313814220"],["118223","WONGCOCO NDC COCOPND PCH 360G","899828836033"],["120998","INACO NDC VANILA BAG 1KG","899272696480"],["121045","WONGCOCO NDC COPND BAG 800/850G","899828885071"],["192235","KARA NDC PLAIN 1KG","899271778100"],["224455","WONGCOCO NDC COCOPND 1KG","899828810004"],["113631","INACO NDC CRISPY 1KG","899272698905"],["408391","INACO MINI JELLY BUCK 50X15G","899272693950"],["429749","INACO DESSERTS GIFT BOX 600G","899272696497"],["440678","WONG COCO MYJELLY TPL 25X14G","899828801665"],["465696","YUPI STRAWBERRY KISS TPL 240G","899010200010"]]],
+["SIRUP / SQUASH / SAUS",[["8117","ABC SQS ORANGE BTL 425ML","71184415000"],["8144","MARJAN SRPBDN COPND BTL 425/460ML","899888811011"],["8156","MARJAN SRP BDN LECI BTL 425ML","899888811081"],["8157","MARJAN SRPBDN MLN BTL 425/460ML","899888811021"],["8348","ABC SQS LECI BTL 425ML","71184415003"],["8355","ABC SPC GRD COPND BTL 460ML","71184415450"],["8358","ABC SPC GRD MELON BTL 460ML","71184415456"],["118167","SRG TAWON SRP MARQ BTL 430ML","899293400102"],["121721","KURNIA SRP RASPBERRY BTL 600ML","899512590001"],["195107","MARJAN SQS ORANGE BTL 375/400ML","899888817091"],["195108","MARJAN SQS COCPND BTL 375/400ML","899888817011"],["400154","MARJAN SQS MELON BTL 375/400ML","899888817022"],["404860","MARJAN SRP BDN LEMON BTL 425ML","899888811041"],["433668","ALFAMART SRP COCOPND BTL 500ML","899401600796"],["400155","MARJAN SQUASH LECI 375/400ML","899888817082"],["113731","CAPBANGAU PSG AMBON BTL 620ML","899722890881"],["410465","FF KKM COCOPANDAN CAN 370G","899275372050"]]],
+["MINUMAN SODA",[["222458","FANTA FRUIT PUNCH PET 1.5L","899276113610"],["105084","FANTA ORANGE PET 1.5L","899276113604"],["5937","COCA COLA PET 1.5L","899276113601"],["5940","FANTA STRAWBERRY PET 1.5L","899276113605"],["5945","SPRITE PET 1.5L","899276113603"],["120555","BIG COLA PET 1L","899702506001"],["120556","BIG STRAWBERRY PET 1L","899702506004"]]],
+["KURMA / KACANG",[["408234","PALM FRUTT KURMA PACK 250G","619400866033"],["436537","FIRST DATES KURMA 225G","899722217005"],["441195","PRIME DATES KURMA 250G","899700577204"],["433986","SU KCG TANAH KUPAS 500G","899516340357"]]],
+["SNACK PARTY PACK",[["447347","J&J PIATTOS PARTY PACK","899619608620"],["447434","KUSUKA PARTY PACK","899723393097"],["447979","CHUBA PARTY PACK","899917881502"],["448168","OISHI PARTY PACK","899700430279"],["448425","CALBEE PARTY PACK","899888620437"]]],
+["LAINNYA",[["420821","SEDAAP MIE GRG PAKET BAG 5S","8998886661526"],["425563","FOX'S FRUITS CAN 150G","899721280028"],["425564","FOX'S FRT BRRIES CAN 150G","899721280029"],["435731","ALPENLIEBE ECLAIRS CAN 144G","899080002373"]]]
+].flatMap(([kategori,a])=>a.map(([kode,nama,bc])=>({kategori,kode,nama,bc,oh:"0",fisik:"0",harga:"0"})));
 
 $("tutorial").innerHTML=[
 ["🔐 Login","Masukkan NIK & PIN. Admin awal: ADMIN / 1234"],
@@ -342,11 +355,11 @@ function hapusProduk(i){
  if(!confirm("Hapus "+ruangAktif.data[i].nama+"?"))return;
  ruangAktif.data.splice(i,1);simpanRuang();tampilkan();
 }
-function loadItems(){
- if(!ruangAktif)return;
- if(!confirm(`Load ulang ${templateShift.length} item template? Data produk ruang saat ini akan diganti.`))return;
- ruangAktif.data=JSON.parse(JSON.stringify(templateShift));
- simpanRuang();tampilkan();showToast(`📥 ${templateShift.length} item dimuat`);
+function loadItems(tpl=templateShift,label="Template"){
+ if(!ruangAktif){alert("Pilih ruang terlebih dahulu!");return}
+ if(!confirm(`Load ${label} (${tpl.length} item)? Data produk ruang saat ini akan diganti.`))return;
+ ruangAktif.data=JSON.parse(JSON.stringify(tpl));
+ simpanRuang();tampilkan();showToast(`📥 ${label}: ${tpl.length} item dimuat`);
 }
 
 /* Update satu baris saja, tanpa render ulang seluruh tabel */
@@ -405,10 +418,10 @@ function tampilkanRekapSelisih(){
 
 function handleScan(kode){
  if(!ruangAktif)return;
- const item=ruangAktif.data.find(x=>x.kode===kode);
+ const item=ruangAktif.data.find(x=>x.kode===kode||x.bc===kode);
  if(!item){showToast("⚠️ Barcode tidak ditemukan");return}
  item.fisik=N(item.fisik)+1;simpanRuang();tampilkan();
- const sid=safeId(kode),row=$("row-"+sid);
+ const sid=safeId(item.kode),row=$("row-"+sid);
  if(row){row.classList.add("highlight-row");setTimeout(()=>row.classList.remove("highlight-row"),1000);row.scrollIntoView({block:"center"})}
  showToast("✅ "+item.nama+" +1");
 }
