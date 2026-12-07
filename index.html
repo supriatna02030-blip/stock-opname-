@@ -147,6 +147,7 @@ td input{margin:0;padding:5px;min-height:34px;min-width:60px;text-align:center}
 <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px">
 <button class="btn-aksi" onclick="loadItems()">📥 Load Template</button>
 <button class="btn-aksi" onclick="loadItems(templateFestive,'Item Festive')">🎉 Item Festive</button>
+<button class="btn-aksi" onclick="loadItems(template979,'Item 979')">📦 Item 979</button>
 <button class="btn-tambah" onclick="tambahProdukManual()">➕ Produk</button>
 <button class="btn-aksi" onclick="copyOHShiftSebelumnya()">📋 Ambil OH Sebelumnya</button>
 <button class="btn-aksi" onclick="simpanOpname()">💾 Simpan</button>
@@ -253,6 +254,11 @@ const templateFestive=[
 ["LAINNYA",[["420821","SEDAAP MIE GRG PAKET BAG 5S","8998886661526"],["425563","FOX'S FRUITS CAN 150G","899721280028"],["425564","FOX'S FRT BRRIES CAN 150G","899721280029"],["435731","ALPENLIEBE ECLAIRS CAN 144G","899080002373"]]]
 ].flatMap(([kategori,a])=>a.map(([kode,nama,bc])=>({kategori,kode,nama,bc,oh:"0",fisik:"0",harga:"0"})));
 
+/* ITEM 979 (KKSO RAK 979) — format: [PLU, nama] */
+const template979=[
+["KKSO RAK 979",[["1595","SILVER QUEEN ALMOND 52G"],["5330","LANG M.KAYU PUTIH 120ML"],["5867","AQUA AIR MNRL PET 1500ML"],["113079","TROPICAL MYK GRG PET 2L"],["118898","GOOD DAY 3IN1 MOCACINNO 10X20G"],["120333","PUCUK HARUM TEH PET 350ML"],["120766","SGM EKSPLOR 1+ MADU BOX 900G"],["120767","SGM EKSPLOR 1+ VANILA BOX 900G"],["192730","BIMOLI MYK GRG PCH 2L"],["196009","BEAR BRAND STERIL CAN 189ML"],["230169","KINDER JOY FOR BOYS 20G"],["230170","KINDER JOY FOR GIRLS 20G"],["244111","SUNCO MYK GRG PCH 2L"],["400552","ABC MILK COFFEE PET 180ML"],["401181","FF SKM PUTIH PCH 535G"],["401698","PSM GULA PREMIUM 1KG"],["406643","GMP GULA KRISTAL PUTIH 1KG"],["413095","ALFA ECO BAG 30X40 AST"],["414212","INDOMILK KKM PUTIH PCH 535G"],["414633","ALFA ECO BAG 38X45 AST"],["415196","PAROTI KRIM MESSES (AR) 200G"],["417804","KANZLER SGL ORI 65G"],["417805","KANZLER SGL KEJU 65G"],["418604","RAW CUP PLASTIK PP BEANSPOT 16OZ"],["418605","RAW HOT BEAN SPOT CUP 8OZ SET"],["421454","ALFAMART FAC TISSUE PACK 220S"],["421456","ALFAMART FAC TISSUE 400S"],["423992","KANZLER SGL HOT 65G"],["425651","INDOMILK COKELAT 6X115ML"],["432393","GOLDA CAPPUCCINO PET 200ML"],["434860","ORI OMELA UHT 1000ML"],["435578","KANZLER SGL GOCHUJANG 60G"],["435736","KANZLER BAKSO HOT 48G"],["440715","GLAD2GLOW MOIST POMEGRANATE 30G"],["441258","COLLAGENA STERIL CAN 189ML"],["443194","GLAD2GLOW FW BLUBERRY 70ML"],["443704","FIESTA RTG SOSIS SPICY KOREAN 60G"],["445037","GLAD2GLOW MOIST PEACH RETNL 30G"],["465695","AQUA AIR MNRL CRT 48X200ML"],["465771","KANZLER BAKSO GOCHUJANG 55G"],["990055","LE MINERALE AIR MNRL PET 600ML"]]]
+].flatMap(([kategori,a])=>a.map(([kode,nama])=>({kategori,kode,nama,oh:"0",fisik:"0",harga:"0"})));
+
 $("tutorial").innerHTML=[
 ["🔐 Login","Masukkan NIK & PIN. Admin awal: ADMIN / 1234"],
 ["🏠 Ruang SO","Buat ruang SO (mis. MINYAK, GULA), lalu buka dan tekan Load Template atau tambah produk manual."],
@@ -357,9 +363,11 @@ function hapusProduk(i){
 }
 function loadItems(tpl=templateShift,label="Template"){
  if(!ruangAktif){alert("Pilih ruang terlebih dahulu!");return}
- if(!confirm(`Load ${label} (${tpl.length} item)? Data produk ruang saat ini akan diganti.`))return;
- ruangAktif.data=JSON.parse(JSON.stringify(tpl));
- simpanRuang();tampilkan();showToast(`📥 ${label}: ${tpl.length} item dimuat`);
+ if(!confirm(`Tambahkan ${label} (${tpl.length} item) ke ruang ini? Data yang sudah ada tidak diganti.`))return;
+ const ada=new Set(ruangAktif.data.map(x=>x.kategori+"|"+x.kode)),
+ baru=tpl.filter(x=>!ada.has(x.kategori+"|"+x.kode));
+ ruangAktif.data.push(...JSON.parse(JSON.stringify(baru)));
+ simpanRuang();tampilkan();showToast(`📥 ${label}: ${baru.length} item ditambahkan`);
 }
 
 /* Update satu baris saja, tanpa render ulang seluruh tabel */
@@ -385,7 +393,7 @@ function tampilkan(){
   if(!vis.length)return;
   html+=`<h3>📦 ${escapeHTML(kat)}</h3><table><tr><th>No</th><th>Kode</th><th>Nama</th><th>OH</th><th>Fisik</th><th>Harga</th><th>Selisih</th><th>Nilai</th><th>Aksi</th></tr>`;
   vis.forEach((item,n)=>{
-   const i=ruangAktif.data.indexOf(item),sel=selisih(item),cls=sel<0?"sel-minus":sel>0?"sel-plus":"",sid=safeId(item.kode);
+   const i=ruangAktif.data.indexOf(item),sel=selisih(item),cls=sel<0?"sel-minus":sel>0?"sel-plus":"",sid=i;
    html+=`<tr id="row-${sid}"><td>${n+1}</td><td>${escapeHTML(item.kode)}</td><td style="text-align:left">${escapeHTML(item.nama)}</td>
 <td><input type="number" value="${item.oh}" onchange="updateField(${i},'oh',this.value,this.closest('tr'))"></td>
 <td><input type="number" id="fisik-${sid}" value="${item.fisik}" onchange="updateField(${i},'fisik',this.value,this.closest('tr'))"></td>
@@ -421,7 +429,7 @@ function handleScan(kode){
  const item=ruangAktif.data.find(x=>x.kode===kode||x.bc===kode);
  if(!item){showToast("⚠️ Barcode tidak ditemukan");return}
  item.fisik=N(item.fisik)+1;simpanRuang();tampilkan();
- const sid=safeId(item.kode),row=$("row-"+sid);
+ const row=$("row-"+ruangAktif.data.indexOf(item));
  if(row){row.classList.add("highlight-row");setTimeout(()=>row.classList.remove("highlight-row"),1000);row.scrollIntoView({block:"center"})}
  showToast("✅ "+item.nama+" +1");
 }
@@ -443,7 +451,7 @@ function copyOHShiftSebelumnya(){
  if(num===1){alert("SHIFT 1 tidak memiliki shift sebelumnya.");return}
  const prev="SHIFT "+(num-1),data=JSON.parse(LS.getItem(`so_${ruangAktif.id}_${$("tanggalOpname").value}_${prev}`));
  if(!data){alert(`Data ${prev} belum tersimpan untuk tanggal tersebut.`);return}
- ruangAktif.data.forEach(item=>{const p=data.barang.find(p=>p.kode===item.kode);if(p)item.oh=p.fisik});
+ ruangAktif.data.forEach(item=>{const p=data.barang.find(p=>p.kode===item.kode&&p.kategori===item.kategori);if(p)item.oh=p.fisik});
  simpanRuang();tampilkan();showToast("📋 OH diambil dari "+prev);
 }
 
