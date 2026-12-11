@@ -148,7 +148,7 @@ td input{margin:0;padding:5px;min-height:34px;min-width:60px;text-align:center}
 <button class="btn-aksi" onclick="loadItems()">📥 Load Template</button>
 <button class="btn-aksi" onclick="loadItems(templateFestive,'Item Festive')">🎉 Item Festive</button>
 <button class="btn-aksi" onclick="loadItems(template979,'Item 979')">📦 Item 979</button>
-<select id="pilihBeanspot" style="width:auto;margin:0;min-height:38px"><option value="RAW">RAW</option><option value="RPC">RPC</option><option value="ORI">ORI</option><option value="IHB">IHB</option><option value="RTE">RTE</option><option value="SEMUA">SEMUA</option></select>
+<select id="pilihBeanspot" style="width:auto;margin:0;min-height:38px"><option value="RAW">RAW</option><option value="RPC">RPC</option><option value="ORI">ORI</option><option value="IHB">IHB</option><option value="RTE">RTE</option><option value="LAINNYA">LAINNYA</option><option value="SEMUA">SEMUA</option></select>
 <button class="btn-aksi" onclick="loadBeanspot()">☕ Item Beanspot</button>
 <button class="btn-tambah" onclick="tambahProdukManual()">➕ Produk</button>
 <button class="btn-aksi" onclick="copyOHShiftSebelumnya()">📋 Ambil OH Sebelumnya</button>
@@ -274,7 +274,14 @@ const templateBeanspot=[
 ["IHB","IHB ROTI MUSNAH",[["466185","AYAM BASO"],["466182","KEJU MANIS"],["466181","CKLT KEJU"],["466183","BABKA CKLT KCG"]]],
 ["IHB","IHB SARI ROTI (NON MUSNAH)",[["461731","POLO CKLT (SRTI)"],["461733","CROISTAT CKLT (SRTI)"],["461729","BABKA CKLT (SRTI)"],["461728","CKLT KJU (SRTI)"],["461726","KEJU MANIS (SRTI)"],["461727","BASO AYAM"],["461730","AYAM MAYO"],["461732","SALTD BREAD"],["461578","BEANSPOT CHS BURGER"]]],
 ["IHB","IHB GRISSINI",[["438072","GRISSINI SWEET"],["43073","GRISSINI SALTY"],["465667","IHB MACRON 6S"]]],
-["IHB","IHB OBALAB",[["461141","CAKE CHOCO"],["461142","CHESE CAKE"],["461143","CAKE STR"],["461522","CHOCO LAVA"]]]
+["IHB","IHB OBALAB",[["461141","CAKE CHOCO"],["461142","CHESE CAKE"],["461143","CAKE STR"],["461522","CHOCO LAVA"]]],
+["LAINNYA","ALFAMART HTG",[["407924","ALFAMART HTG COF PAPUA CUP 10G"],["407926","ALFAMART HTG COF TORAJA CUP 10G"],["407925","ALFAMART HTG COF SUMATRA CUP 10G"],["630648","ALFAMART HTG COF BALI CUP 8OZ"],["630647","ALFAMART HTG COF ACEH CUP 8OZ"]]],
+["LAINNYA","CHOCO FORESTLY",[["400403","FORESTLY CHOCO VANILLA CUP 27G"],["400404","FORESTLY CHOCO HAZELNUT CUP 27G"],["435631","FORESTLY CHOCO BANANA CUP 28G"],["400405","FORESTLY CHOCO G.TEA LTE CUP 27G"]]],
+["LAINNYA","JOLLY TIME",[["115816","JOLLY TIME FUN MANIA 100G"],["115818","JOLLY TIME BLASTO BUTTER 100G"],["115819","JOLLY TIME THE BIG CHEEZ 100G"],["466595","JOLLY TIME FUN MANIA 43G"],["466596","JOLLY TIME BLASTO BUTTER 43G"],["466597","JOLLY TIME THE BIG CHEEZ 43G"]]],
+["RTE","RTE CUANKIE CIOMY",[["461265","RTE CUANKIE KARI PEDAS CIOMY 70G"],["445341","RTE CUANKIE PEDAS CIOMY 30G"],["445342","RTE CUANKIE KEJU PEDAS CIOMY 40G"]]],
+["RTE","RTE KYLA",[["466929","RTE KYLA BATAGOR KUAH CUP 80G"],["466928","RTE KYLA SEBLAK CUP 90G"]]],
+["RTE","RTE WANI NASI",[["459682","RTE WANI NASI AYAM GULAIKARI CUP"],["459681","RTE WANI NASI RENDANG SAPI CUP"],["459683","RTE WANI NASI AYAM KEMANGI CUP"],["459684","RTE WANI NASI AYAM BETUTU CUP"],["459685","RTE WANI NASI CAKALANG WOKU CUP"]]],
+["RTE","RTE CANCIMEN",[["466919","RTE CANCIMEN BTGOR KUAH CUP 75G"],["466920","RTE CANCIMEN CUANKI PDS CUP 75G"]]]
 ].flatMap(([grup,kategori,a])=>a.map(([kode,nama])=>({grup,kategori,kode,nama,oh:"0",fisik:"0",harga:"0"})));
 
 function loadBeanspot(){
