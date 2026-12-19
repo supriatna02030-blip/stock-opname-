@@ -3,44 +3,66 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<meta name="theme-color" content="#2563eb">
+<meta name="theme-color" content="#0F6B5C">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>SO RAHIL K792</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-rahil.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/html5-qrcode" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <style>
-*{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-:root{--bg:#eef2f9;--card:#fff;--text:#0b1220;--muted:#64748b;--line:#e2e8f0;--soft:#f1f5f9;--p:#2563eb;--p2:#1e3a8a;--ok:#16a34a;--bad:#dc2626}
+*{box-sizing:border-box;font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+:root{--bg:#F6F4EF;--card:#fff;--text:#1C1B19;--muted:#89837A;--line:#E7E2D8;--soft:#F3EADF;--p:#0F6B5C;--p2:#0B4F44;--ok:#0F6B5C;--bad:#B23A2E;--hero:#1C1B19;--herotext:#F6F4EF}
 body.theme-purple{--p:#7c3aed;--p2:#4c1d95}
 body.theme-green{--p:#059669;--p2:#064e3b}
 body.theme-orange{--p:#ea580c;--p2:#7c2d12}
 body.theme-pink{--p:#db2777;--p2:#831843}
-body.dark{--bg:#060a14;--card:#0f1729;--text:#e5e7eb;--muted:#94a3b8;--line:#263250;--soft:#131d33;--p:#3b82f6;--p2:#1e3a8a}
+body.dark{--bg:#15140F;--card:#1C1B19;--text:#F3EFE8;--muted:#A39C8E;--line:#2E2B24;--soft:#232019;--p:#2E9C82;--p2:#0F6B5C;--hero:#0E0D0B;--herotext:#F3EFE8}
 html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:var(--text);padding:14px;font-size:14px;line-height:1.5}
+h1,h2,h3,.login-title,.header-toko h1,.dash-card h2,.dashboard h2{font-family:'Space Grotesk',sans-serif}
 .container{max-width:1100px;margin:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
 h2{font-size:18px;margin:16px 0 10px}
-button,input,select{width:100%;min-height:44px;padding:10px 14px;margin:5px 0;border-radius:10px;border:1px solid var(--line);font-size:14px;background:var(--card);color:var(--text)}
+button,input,select{width:100%;min-height:44px;padding:10px 14px;margin:5px 0;border-radius:12px;border:1px solid var(--line);font-size:14px;background:var(--card);color:var(--text)}
 input:focus,select:focus{outline:2px solid var(--p);border-color:var(--p)}
 button{border:0;color:#fff;font-weight:600;cursor:pointer;background:var(--p)}
 button:active{opacity:.8}
 button:disabled{opacity:.5}
-.page{display:none}.page.active{display:block}
-.login-box{max-width:380px;margin:30px auto;text-align:center}
-.login-logo{width:96px;height:96px;object-fit:cover;border-radius:22px;background:#fff;border:1px solid var(--line)}
-.login-title{font-size:23px;font-weight:800;margin:14px 0 4px;color:var(--p)}
-.login-sub{color:var(--muted);font-size:13px;margin-bottom:16px}
-.header-toko{display:flex;align-items:center;gap:14px;padding:18px;border-radius:16px;color:#fff;background:linear-gradient(120deg,var(--p),var(--p2))}
-.header-toko img{width:54px;height:54px;border-radius:14px;background:#fff;object-fit:cover}
-.header-toko h1{margin:0;font-size:19px}.header-toko p{margin:2px 0 0;font-size:12px;opacity:.9}
-.welcome{margin:18px 2px}.welcome p{color:var(--muted);margin:0}
-.menu-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.menu-card{min-height:96px;padding:14px;margin:0;text-align:left;background:var(--soft);color:var(--text);border:1px solid var(--line);border-radius:16px;font-size:14px}
-.menu-card small{display:block;color:var(--muted);font-weight:400;font-size:11px}
-.menu-card .icon{font-size:24px;display:block}
+.page{display:none}.page.active{display:block;animation:pageIn .22s ease}
+@keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media (prefers-reduced-motion: reduce){.page.active{animation:none}}
+.login-box{max-width:380px;margin:30px auto;text-align:left}
+.login-box>.login-logo,.login-box>.login-title,.login-box>.login-sub{text-align:center}
+.login-logo{width:72px;height:72px;object-fit:cover;border-radius:20px;background:var(--p);border:none;padding:8px}
+.login-title{font-size:30px;font-weight:700;margin:18px 0 4px;color:var(--text);letter-spacing:-0.01em}
+.login-sub{color:var(--muted);font-size:13.5px;margin-bottom:28px;line-height:1.5}
+.login-box input{border:none;border-bottom:1.5px solid var(--line);border-radius:0;background:transparent;padding:10px 2px;font-size:16px}
+.login-box input:focus{outline:none;border-bottom-color:var(--p)}
+.login-box button{border-radius:999px;margin-top:14px;padding:14px}
+.header-toko{display:flex;align-items:center;gap:14px;padding:20px;border-radius:20px;color:var(--herotext);background:var(--hero)}
+.header-toko img{width:48px;height:48px;border-radius:12px;background:#fff;object-fit:cover}
+.header-toko h1{margin:0;font-size:18px}.header-toko p{margin:2px 0 0;font-size:12px;opacity:.75}
+.welcome{margin:20px 2px 8px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.welcome p.muted-label{color:var(--muted);margin:0;font-size:13px}
+.welcome h2{margin:2px 0 0;font-size:21px}
+.progress-chip{background:var(--soft);border-radius:12px;padding:8px 12px;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.4;white-space:nowrap}
+.progress-chip b{color:var(--text);font-size:13px}
+.progress-bar{height:5px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden;width:72px}
+.progress-bar span{display:block;height:100%;background:var(--p);border-radius:3px;transition:width .4s ease}
+.menu-grid{display:flex;flex-direction:column;gap:0;margin-top:6px}
+.menu-card{display:flex;align-items:center;gap:14px;min-height:auto;padding:16px 2px;margin:0;text-align:left;background:none;color:var(--text);border:none;border-bottom:1px solid var(--line);border-radius:0;font-size:14.5px;position:relative}
+.menu-grid .menu-card:last-child{border-bottom:none}
+.menu-card .icon{font-size:21px;flex-shrink:0;width:24px;text-align:center}
+.menu-card .menu-text{display:flex;flex-direction:column;gap:2px;flex:1}
+.menu-card b{font-weight:600}
+.menu-card small{display:block;color:var(--muted);font-weight:400;font-size:11.5px}
+.menu-card::after{content:"›";margin-left:4px;color:var(--line);font-size:22px;font-weight:700}
+.menu-badge{position:absolute;right:26px;top:14px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;min-width:20px;height:20px;border-radius:999px;display:none;align-items:center;justify-content:center;padding:0 6px}
+.menu-badge.show{display:flex}
 .btn-back,.btn-aksi,.btn-wa,.btn-danger,.btn-pdf,.btn-tambah{width:auto;min-height:38px;padding:8px 14px;font-size:13px}
 .btn-back{background:var(--soft);color:var(--text);border:1px solid var(--line)}
 .btn-aksi,.btn-wa{background:var(--ok)}
@@ -105,14 +127,17 @@ td input{margin:0;padding:5px;min-height:34px;min-width:60px;text-align:center}
 
 <div id="home" class="page active">
 <div class="header-toko"><img src="icon-rahil.png" alt=""><div><h1>SO RAHIL K792</h1><p>Alfamart Karbela 2 • Sistem Stock Opname</p></div></div>
-<div class="welcome"><h2>Selamat Datang 👋</h2><p>Halo, <b id="namaUser"></b></p></div>
+<div class="welcome">
+<div><p class="muted-label" id="greetingLabel">Selamat datang</p><h2>Halo, <b id="namaUser"></b></h2></div>
+<div class="progress-chip"><span id="progressText">0/0 ruang</span><div class="progress-bar"><span id="progressFill" style="width:0%"></span></div></div>
+</div>
 <div class="menu-grid">
-<button class="menu-card" onclick="showMenu('daftarRuang')"><span class="icon">🏠</span><b>Daftar Ruang SO</b><small>Kelola ruang & produk</small></button>
-<button class="menu-card" onclick="showMenu('dashboard')"><span class="icon">📊</span><b>Dashboard</b><small>Ringkasan hasil SO</small></button>
-<button class="menu-card" onclick="showMenu('laporan')"><span class="icon">📋</span><b>Laporan & Rekap</b><small>Minus, plus & laporan</small></button>
-<button class="menu-card" onclick="showMenu('backup')"><span class="icon">💾</span><b>Backup & Data</b><small>Simpan data SO</small></button>
-<button class="menu-card" onclick="showMenu('setting')"><span class="icon">⚙️</span><b>Pengaturan</b><small>Tema, tutorial & tools</small></button>
-<button class="menu-card" onclick="logout()"><span class="icon">🚪</span><b>Logout</b><small>Keluar dari aplikasi</small></button>
+<button class="menu-card" onclick="showMenu('daftarRuang')"><span class="icon">🏠</span><span class="menu-text"><b>Daftar Ruang SO</b><small>Kelola ruang & produk</small></span></button>
+<button class="menu-card" onclick="showMenu('dashboard')"><span class="icon">📊</span><span class="menu-text"><b>Dashboard</b><small>Ringkasan hasil SO</small></span></button>
+<button class="menu-card" onclick="showMenu('laporan')"><span class="icon">📋</span><span class="menu-text"><b>Laporan & Rekap</b><small>Minus, plus & laporan</small></span><span class="menu-badge" id="badgeMinus">0</span></button>
+<button class="menu-card" onclick="showMenu('backup')"><span class="icon">💾</span><span class="menu-text"><b>Backup & Data</b><small>Simpan data SO</small></span></button>
+<button class="menu-card" onclick="showMenu('setting')"><span class="icon">⚙️</span><span class="menu-text"><b>Pengaturan</b><small>Tema, tutorial & tools</small></span></button>
+<button class="menu-card" onclick="logout()"><span class="icon">🚪</span><span class="menu-text"><b>Logout</b><small>Keluar dari aplikasi</small></span></button>
 </div>
 </div>
 
@@ -304,10 +329,25 @@ function showMenu(m){
  const t=$(m==="home"?"home":"menu"+m[0].toUpperCase()+m.slice(1));
  if(!t)return;
  t.classList.add("active");
+ if(m==="home")updateBerandaInfo();
  if(m==="daftarRuang")tampilkanRuang();
  if(m==="dashboard")updateDashboard();
  if(m==="laporan")tampilkanRekapSelisih();
  scrollTo(0,0);
+}
+function todayStr(){const d=new Date(),tz=d.getTimezoneOffset()*60000;return new Date(d-tz).toISOString().slice(0,10)}
+function updateBerandaInfo(){
+ const h=new Date().getHours(),
+ greet=h<10?"Selamat pagi":h<15?"Selamat siang":h<18?"Selamat sore":"Selamat malam";
+ if($("greetingLabel"))$("greetingLabel").innerText=greet;
+ let totalMinus=0;
+ daftarRuang.forEach(r=>(r.data||[]).forEach(x=>{if(selisih(x)<0)totalMinus++}));
+ const badge=$("badgeMinus");
+ if(badge){badge.innerText=totalMinus;badge.classList.toggle("show",totalMinus>0)}
+ const tgl=todayStr(),total=daftarRuang.length,
+ sudah=daftarRuang.filter(r=>Object.keys(LS).some(k=>k.startsWith(`so_${r.id}_${tgl}_`))).length;
+ if($("progressText"))$("progressText").innerText=`${sudah}/${total} ruang SO hari ini`;
+ if($("progressFill"))$("progressFill").style.width=(total?Math.round(sudah/total*100):0)+"%";
 }
 function showToast(msg="✅ Data Tersimpan"){
  const t=$("toast");t.innerText=msg;t.classList.add("show");
