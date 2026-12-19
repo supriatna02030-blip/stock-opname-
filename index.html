@@ -80,11 +80,18 @@ button:disabled{opacity:.5}
 .search-box{display:flex;gap:8px}.search-box input{flex:1}.search-box button{width:54px}
 #reader{display:none;width:100%;margin-top:8px;border:2px solid var(--p);border-radius:12px;overflow:hidden}
 #readerStatus{text-align:center;color:var(--p);font-size:12px}
+#btnVoice.listening{background:var(--bad);animation:micPulse 1s ease-in-out infinite}
+@keyframes micPulse{0%,100%{opacity:1}50%{opacity:.55}}
 #tabelContainer,#riwayatContainer{overflow-x:auto}
 table{width:100%;border-collapse:collapse;margin:8px 0;font-size:12px;min-width:620px}
 th{background:var(--p);color:#fff;padding:9px 6px;font-size:11px}
 td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:center}
 td input{margin:0;padding:5px;min-height:34px;min-width:60px;text-align:center}
+.fisik-wrap{display:flex;gap:4px;align-items:center}
+.fisik-wrap input{flex:1}
+.mic-btn{width:30px;min-width:30px;min-height:30px;height:30px;padding:0;border-radius:8px;background:var(--soft);color:var(--text);border:1px solid var(--line);font-size:13px;flex-shrink:0;margin:0}
+.mic-btn.listening{background:var(--bad);color:#fff;animation:micPulse 1s infinite}
+@keyframes micPulse{0%{opacity:1}50%{opacity:.45}100%{opacity:1}}
 .sel-minus{color:var(--bad);font-weight:700}.sel-plus{color:var(--ok);font-weight:700}
 .highlight-row td{background:#fef08a!important;color:#111}
 .rekap-box{margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line)}
@@ -167,8 +174,9 @@ td input{margin:0;padding:5px;min-height:34px;min-width:60px;text-align:center}
 <select id="pilihShift" onchange="loadData()"><option>SHIFT 1</option><option>SHIFT 2</option><option>SHIFT 3</option></select>
 </div>
 <input id="namaPIC" placeholder="👤 Nama PIC">
-<div class="search-box"><input id="searchBarang" placeholder="🔍 Cari Barang..." oninput="cariDebounce()"><button onclick="startScan()">📷</button></div>
+<div class="search-box"><input id="searchBarang" placeholder="🔍 Cari Barang..." oninput="cariDebounce()"><button onclick="startScan()">📷</button><button onclick="startVoice()" id="btnVoice">🎙️</button></div>
 <div id="reader"></div><p id="readerStatus"></p>
+<p id="voiceStatus" style="text-align:center;color:var(--p);font-size:12px;min-height:16px;margin:4px 0 0"></p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px">
 <button class="btn-aksi" onclick="loadItems()">📥 Load Template</button>
 <button class="btn-aksi" onclick="loadItems(templateFestive,'Item Festive')">🎉 Item Festive</button>
@@ -255,7 +263,7 @@ selisih=x=>N(x.fisik)-N(x.oh),
 cocok=(x,k)=>!k||x.nama.toLowerCase().includes(k)||x.kode.toLowerCase().includes(k)||(x.bc||"").includes(k);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=23").catch(()=>{});
 
-let html5QrCode=null,keyAktif=null,ruangAktif=null,userLogin=null,timer=null,
+let html5QrCode=null,keyAktif=null,ruangAktif=null,userLogin=null,timer=null,speechRec=null,lastFisikIndex=null,
 daftarRuang=JSON.parse(LS.getItem("daftar_ruang_so"))||[],
 users=JSON.parse(LS.getItem("users_so"))||[{nik:"ADMIN",pin:"1234",nama:"ADMIN",role:"admin"}];
 
@@ -456,6 +464,44 @@ function hitungTotal(){
 }
 let cariT;function cariDebounce(){clearTimeout(cariT);cariT=setTimeout(tampilkan,200)}
 
+/* ===== Mode Suara: ubah ucapan jadi angka fisik ===== */
+function kataKeAngka(teksAsli){
+ const digitLangsung=teksAsli.match(/\d+/);
+ if(digitLangsung)return parseInt(digitLangsung[0],10);
+ const teks=teksAsli.toLowerCase().replace(/[^a-z\s]/g," ").trim();
+ const kata={nol:0,satu:1,dua:2,tiga:3,empat:4,lima:5,enam:6,tujuh:7,delapan:8,sembilan:9,sepuluh:10,sebelas:11,seratus:100,seribu:1000};
+ const parts=teks.split(/\s+/).filter(Boolean);
+ if(!parts.length)return null;
+ let total=0,found=false;
+ for(let i=0;i<parts.length;i++){
+  const w=parts[i],sebelum=kata[parts[i-1]];
+  if(w==="belas"&&sebelum!==undefined){total+=10+sebelum;found=true}
+  else if(w==="puluh"){const base=sebelum!==undefined?sebelum:1;total+=base*10;found=true;
+   if(kata[parts[i+1]]!==undefined&&parts[i+1]!=="belas"){total+=kata[parts[i+1]]}}
+  else if(w==="ratus"){const base=sebelum!==undefined?sebelum:1;total+=base*100;found=true}
+ }
+ if(found)return total;
+ if(kata[parts[0]]!==undefined)return kata[parts[0]];
+ return null;
+}
+function startVoiceFisik(btn,i){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){showToast("⚠️ Mode suara tidak didukung di browser ini");return}
+ const rec=new SR();
+ rec.lang="id-ID";rec.maxAlternatives=1;rec.interimResults=false;
+ btn.classList.add("listening");btn.innerText="🔴";
+ rec.onresult=e=>{
+  const teks=e.results[0][0].transcript,angka=kataKeAngka(teks);
+  if(angka===null||isNaN(angka)){showToast("⚠️ Tidak terdengar jelas, coba lagi");return}
+  updateField(i,"fisik",String(angka),btn.closest("tr"));
+  const inp=$("fisik-"+i);if(inp)inp.value=angka;
+  showToast(`🎙️ Fisik diisi: ${angka}`);
+ };
+ rec.onerror=()=>showToast("⚠️ Gagal mendengar, coba lagi");
+ rec.onend=()=>{btn.classList.remove("listening");btn.innerText="🎙️"};
+ try{rec.start()}catch(e){btn.classList.remove("listening");btn.innerText="🎙️"}
+}
+
 function tampilkan(){
  if(!ruangAktif)return;
  const k=($("searchBarang").value||"").toLowerCase().trim();let html="";
@@ -467,7 +513,7 @@ function tampilkan(){
    const i=ruangAktif.data.indexOf(item),sel=selisih(item),cls=sel<0?"sel-minus":sel>0?"sel-plus":"",sid=i;
    html+=`<tr id="row-${sid}"><td>${n+1}</td><td>${escapeHTML(item.kode)}</td><td style="text-align:left">${escapeHTML(item.nama)}</td>
 <td><input type="number" value="${item.oh}" onchange="updateField(${i},'oh',this.value,this.closest('tr'))"></td>
-<td><input type="number" id="fisik-${sid}" value="${item.fisik}" onchange="updateField(${i},'fisik',this.value,this.closest('tr'))"></td>
+<td><div class="fisik-wrap"><input type="number" id="fisik-${sid}" value="${item.fisik}" onchange="updateField(${i},'fisik',this.value,this.closest('tr'))"><button type="button" class="mic-btn" onclick="startVoiceFisik(this,${i})" title="Isi pakai suara">🎙️</button></div></td>
 <td><input type="number" value="${item.harga}" onchange="updateField(${i},'harga',this.value,this.closest('tr'))"></td>
 <td class="sc ${cls}">${sel}</td><td class="sc ${cls}">${rp(sel*N(item.harga))}</td>
 <td><button class="btn-danger" onclick="hapusProduk(${i})">🗑️</button></td></tr>`;
@@ -514,6 +560,62 @@ function startScan(){
  html5QrCode.start({facingMode:"environment"},{fps:10,qrbox:{width:250,height:100}},
  code=>{handleScan(code);html5QrCode.stop().then(()=>{reader.style.display="none";status.innerText=""}).catch(()=>{})},()=>{})
  .catch(()=>{status.innerText="❌ Kamera gagal dibuka. Periksa izin kamera."});
+}
+
+document.addEventListener("focusin",e=>{
+ if(e.target&&e.target.id&&e.target.id.startsWith("fisik-"))lastFisikIndex=parseInt(e.target.id.split("-")[1],10);
+});
+
+function parseAngkaUcapan(teks){
+ teks=teks.toLowerCase().trim();
+ const rapat=teks.replace(/\s/g,"");
+ if(rapat&&/^[0-9]+$/.test(rapat))return parseInt(rapat,10);
+ const satuan={"nol":0,"kosong":0,"satu":1,"dua":2,"tiga":3,"empat":4,"lima":5,"enam":6,"tujuh":7,"delapan":8,"sembilan":9};
+ const kata=teks.split(/\s+/).filter(Boolean);
+ let total=0,seg=0,ketemu=false;
+ kata.forEach(w=>{
+  if(w==="ratus"){total+=(seg||1)*100;seg=0;ketemu=true}
+  else if(w==="ribu"){total+=(seg||1)*1000;seg=0;ketemu=true}
+  else if(w==="puluh"){seg=(seg||1)*10;ketemu=true}
+  else if(w==="belas"){seg+=10;ketemu=true}
+  else if(w==="seratus"){total+=100;ketemu=true}
+  else if(w==="seribu"){total+=1000;ketemu=true}
+  else if(w==="sepuluh"){seg+=10;ketemu=true}
+  else if(w==="sebelas"){seg+=11;ketemu=true}
+  else if(satuan.hasOwnProperty(w)){seg+=satuan[w];ketemu=true}
+ });
+ total+=seg;
+ return ketemu?total:null;
+}
+
+function terapkanAngkaSuara(angka){
+ if(lastFisikIndex===null||!ruangAktif||!ruangAktif.data[lastFisikIndex]){
+  showToast("⚠️ Tap kolom Fisik barangnya dulu, baru bicara");
+  return;
+ }
+ const i=lastFisikIndex,inp=$("fisik-"+i);
+ if(inp)inp.value=angka;
+ updateField(i,"fisik",angka,inp?inp.closest("tr"):null);
+ showToast("🎙️ "+ruangAktif.data[i].nama+" → Fisik "+angka);
+}
+
+function startVoice(){
+ if(!ruangAktif){alert("Pilih ruang terlebih dahulu!");return}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert("Input suara belum didukung browser ini. Pakai Chrome terbaru.");return}
+ if(speechRec){try{speechRec.stop()}catch(e){}}
+ speechRec=new SR();
+ speechRec.lang="id-ID";speechRec.interimResults=false;speechRec.maxAlternatives=1;
+ const btn=$("btnVoice"),status=$("voiceStatus");
+ btn.classList.add("listening");status.innerText="🎙️ Mendengarkan... sebutkan angkanya";
+ speechRec.onresult=e=>{
+  const teks=e.results[0][0].transcript,angka=parseAngkaUcapan(teks);
+  if(angka===null)status.innerText="⚠️ Tidak dikenali: \""+teks+"\" — coba lagi";
+  else{status.innerText="";terapkanAngkaSuara(angka)}
+ };
+ speechRec.onerror=()=>{status.innerText="⚠️ Gagal mendengar, coba lagi"};
+ speechRec.onend=()=>{btn.classList.remove("listening")};
+ speechRec.start();
 }
 
 function copyOHShiftSebelumnya(){
