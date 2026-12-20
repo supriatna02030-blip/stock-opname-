@@ -147,9 +147,22 @@ td.sc.sel-minus{background:rgba(178,58,46,.08)}td.sc.sel-plus{background:rgba(15
 #toast{position:fixed;bottom:-80px;left:50%;transform:translateX(-50%);z-index:9999;padding:11px 22px;border-radius:999px;color:#fff;background:#1C1B19;box-shadow:var(--shadow);transition:bottom .4s cubic-bezier(.34,1.56,.64,1);font-weight:600;font-size:13px;max-width:92%}
 #toast.show{bottom:24px}
 @media(max-width:600px){body{padding:6px}.container{padding:14px}.dashboard{grid-template-columns:1fr}.theme-grid{grid-template-columns:repeat(2,1fr)}}
+#splash{position:fixed;inset:0;background:var(--hero);color:var(--herotext);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:99999;transition:opacity .4s ease,visibility .4s ease}
+#splash img{width:72px;height:72px;border-radius:20px;object-fit:cover}
+#splash p{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:16px;letter-spacing:.02em}
+#splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.conn-dot{width:9px;height:9px;border-radius:999px;background:#22c55e;margin-left:auto;align-self:flex-start;margin-top:4px;box-shadow:0 0 0 3px rgba(34,197,94,.18);flex-shrink:0}
+.conn-dot.offline{background:#9CA3AF;box-shadow:0 0 0 3px rgba(156,163,175,.18)}
+@media print{
+.bottom-nav,#pageProgress,#toast,#splash,.btn-back,.menu-grid,.search-box,#reader,#readerStatus,#voiceStatus,.credit,.header-toko,.welcome,#loginPage,.btn-danger,.btn-aksi,.btn-wa,.btn-pdf,.btn-tambah{display:none!important}
+body{background:#fff;color:#000;padding:0}
+.container{box-shadow:none;border:none;padding:0}
+table{font-size:11px}
+}
 </style>
 </head>
 <body>
+<div id="splash"><img src="icon-rahil.png" alt=""><p>SO RAHIL K792</p></div>
 <div id="pageProgress"></div>
 <div id="toast"></div>
 <div class="container">
@@ -169,11 +182,11 @@ td.sc.sel-minus{background:rgba(178,58,46,.08)}td.sc.sel-plus{background:rgba(15
 <div id="mainApp" style="display:none">
 
 <div id="home" class="page active">
-<div class="header-toko"><img src="icon-rahil.png" alt=""><div><h1>SO RAHIL K792</h1><p>Alfamart Karbela 2 • Sistem Stock Opname</p></div></div>
+<div class="header-toko"><img src="icon-rahil.png" alt=""><div><h1>SO RAHIL K792</h1><p>Alfamart Karbela 2 • Sistem Stock Opname</p></div><span class="conn-dot" id="connDot" title="Online"></span></div>
 <div class="welcome" style="align-items:center">
 <div class="avatar" id="avatarInisial">?</div>
 <div style="flex:1"><p class="muted-label" id="greetingLabel">Selamat datang</p><h2>Halo, <b id="namaUser"></b></h2></div>
-<div class="progress-chip"><span id="progressText">0/0 ruang</span><div class="progress-bar"><span id="progressFill" style="width:0%"></span></div></div>
+<div class="progress-chip"><span id="progressText">0/0 ruang</span><div class="progress-bar"><span id="progressFill" style="width:0%"></span></div><p id="updatedAt" style="margin:5px 0 0;font-size:9.5px"></p></div>
 </div>
 <div class="menu-grid">
 <button class="menu-card" onclick="showMenu('daftarRuang')"><span class="icon">🏠</span><span class="menu-text"><b>Daftar Ruang SO</b><small>Kelola ruang & produk</small></span></button>
@@ -436,13 +449,27 @@ function updateBerandaInfo(){
  sudah=daftarRuang.filter(r=>Object.keys(LS).some(k=>k.startsWith(`so_${r.id}_${tgl}_`))).length;
  if($("progressText"))$("progressText").innerText=`${sudah}/${total} ruang SO hari ini`;
  if($("progressFill"))$("progressFill").style.width=(total?Math.round(sudah/total*100):0)+"%";
+ const now=new Date(),jam=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+ if($("updatedAt"))$("updatedAt").innerText="Diperbarui "+jam;
 }
 function showToast(msg="✅ Data Tersimpan"){
  const t=$("toast");t.innerText=msg;t.classList.add("show");
  setTimeout(()=>t.classList.remove("show"),2000);
 }
 
-window.onload=()=>{$("tanggalOpname").valueAsDate=new Date();cekLogin()};
+function updateConnStatus(){
+ const online=navigator.onLine,dot=$("connDot");
+ if(dot){dot.classList.toggle("offline",!online);dot.title=online?"Online":"Offline - input suara butuh internet"}
+ const mic=$("btnVoice");if(mic)mic.disabled=!online;
+}
+window.addEventListener("online",updateConnStatus);
+window.addEventListener("offline",updateConnStatus);
+window.onload=()=>{
+ $("tanggalOpname").valueAsDate=new Date();
+ updateConnStatus();
+ cekLogin();
+ setTimeout(()=>{const s=$("splash");if(s)s.classList.add("hide")},550);
+};
 function cekLogin(){
  userLogin=JSON.parse(sessionStorage.getItem("userLogin"));
  if(!userLogin)return;
