@@ -30,6 +30,18 @@ h1,h2,h3,.login-title,.header-toko h1,.dash-card h2,.dashboard h2{font-family:'S
 h2{font-size:18px;margin:16px 0 10px}
 button,input,select{width:100%;min-height:44px;padding:10px 14px;margin:5px 0;border-radius:12px;border:1px solid var(--line);font-size:14px;background:var(--card);color:var(--text)}
 input:focus,select:focus{outline:2px solid var(--p);border-color:var(--p)}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+::selection{background:var(--p);color:#fff}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px}
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2389837A' stroke-width='2'%3e%3cpath d='M6 9l6 6 6-6'/%3e%3c/svg%3e");background-repeat:no-repeat;background-position:right 12px center;background-size:16px;padding-right:36px}
+input[type=date]{accent-color:var(--p)}
+#mainApp{padding-bottom:84px}
+.bottom-nav{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:420px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:22px;display:flex;z-index:500;padding:6px;box-shadow:var(--shadow)}
+.nav-item{flex:1;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;font-size:10.5px;font-weight:600;border-radius:16px;min-height:auto}
+.nav-item svg{width:20px;height:20px}
+.nav-item.active{color:var(--p);background:var(--soft)}
 button{border:0;color:#fff;font-weight:600;cursor:pointer;background:var(--p);position:relative;overflow:hidden}
 button:active{opacity:.8}
 button:disabled{opacity:.5}
@@ -270,6 +282,13 @@ td.sc.sel-minus{background:rgba(178,58,46,.08)}td.sc.sel-plus{background:rgba(15
 <div class="credit"><b>SO RAHIL K792</b> • Versi 2.1<br>By Ade Supriatna • <b>Supriatna_digital studio</b><br>📲 085893093628 • ✉️ supriatnadigitalstudio@gmail.com</div>
 </div>
 
+<div class="bottom-nav" id="bottomNav">
+<button class="nav-item" data-group="home" onclick="showMenu('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9h12v-9"/></svg><span>Beranda</span></button>
+<button class="nav-item" data-group="ruang" onclick="showMenu('daftarRuang')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Ruang</span></button>
+<button class="nav-item" data-group="laporan" onclick="showMenu('laporan')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Laporan</span></button>
+<button class="nav-item" data-group="lainnya" onclick="showMenu('setting')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14 3h-4l-.6 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2L10 21h4l.6-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z"/></svg><span>Lainnya</span></button>
+</div>
+
 </div>
 </div>
 
@@ -387,12 +406,17 @@ document.addEventListener("click",e=>{
  btn.appendChild(span);
  span.addEventListener("animationend",()=>span.remove());
 });
+const navGroup={home:"home",dashboard:"home",daftarRuang:"ruang",opname:"ruang",laporan:"laporan",backup:"lainnya",setting:"lainnya"},
+judulHalaman={home:"Beranda",daftarRuang:"Daftar Ruang",dashboard:"Dashboard",opname:"Input Opname",laporan:"Laporan & Rekap",backup:"Backup & Data",setting:"Pengaturan"};
+function getar(ms=10){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
 function showMenu(m){
  pageProgressPlay();
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  const t=$(m==="home"?"home":"menu"+m[0].toUpperCase()+m.slice(1));
  if(!t)return;
  t.classList.add("active");
+ document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.group===navGroup[m]));
+ document.title=judulHalaman[m]?`SO RAHIL - ${judulHalaman[m]}`:"SO RAHIL K792";
  if(m==="home")updateBerandaInfo();
  if(m==="daftarRuang")tampilkanRuang();
  if(m==="dashboard")updateDashboard();
@@ -431,16 +455,19 @@ function cekLogin(){
 function login(){
  const nik=$("inputNIK").value.trim(),pin=$("inputPIN").value.trim(),user=users.find(u=>u.nik===nik&&u.pin===pin);
  if(!user){$("loginError").innerText="❌ NIK atau PIN salah.";return}
- sessionStorage.setItem("userLogin",JSON.stringify(user));cekLogin();
+ sessionStorage.setItem("userLogin",JSON.stringify(user));getar(15);cekLogin();
 }
 function logout(){sessionStorage.removeItem("userLogin");location.reload()}
 
+const warnaTema={blue:"#0F6B5C",purple:"#7c3aed",green:"#059669",orange:"#ea580c",pink:"#db2777",dark:"#15140F"};
 function setTheme(t,silent){
  document.body.classList.remove("dark","theme-purple","theme-green","theme-orange","theme-pink");
  if(t==="dark")document.body.classList.add("dark");
  else if(t!=="blue")document.body.classList.add("theme-"+t);
  LS.setItem("so_theme",t);
- if(!silent)showToast("🎨 Tema diubah");
+ const meta=document.querySelector('meta[name="theme-color"]');
+ if(meta&&warnaTema[t])meta.setAttribute("content",warnaTema[t]);
+ if(!silent){showToast("🎨 Tema diubah");getar(10)}
 }
 
 const simpanUsers=()=>LS.setItem("users_so",JSON.stringify(users)),
@@ -602,7 +629,7 @@ function handleScan(kode){
  if(!ruangAktif)return;
  const item=ruangAktif.data.find(x=>x.kode===kode||x.bc===kode);
  if(!item){showToast("⚠️ Barcode tidak ditemukan");return}
- item.fisik=N(item.fisik)+1;simpanRuang();tampilkan();
+ item.fisik=N(item.fisik)+1;simpanRuang();tampilkan();getar(12);
  const row=$("row-"+ruangAktif.data.indexOf(item));
  if(row){row.classList.add("highlight-row");setTimeout(()=>row.classList.remove("highlight-row"),1000);row.scrollIntoView({block:"center"})}
  showToast("✅ "+item.nama+" +1");
@@ -690,7 +717,7 @@ function simpanOpname(){
  if(!ruangAktif)return;
  if(!$("tanggalOpname").value){alert("Tanggal belum dipilih!");return}
  LS.setItem(keySO(),JSON.stringify({barang:ruangAktif.data,pic:$("namaPIC").value}));
- keyAktif=keySO();simpanRuang();showToast("💾 Opname disimpan");
+ keyAktif=keySO();simpanRuang();getar(15);showToast("💾 Opname disimpan");
 }
 function loadData(){
  if(!ruangAktif)return;
