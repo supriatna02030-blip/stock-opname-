@@ -16,7 +16,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <style>
 *{box-sizing:border-box;font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-:root{--bg:#F6F4EF;--card:#fff;--text:#1C1B19;--muted:#89837A;--line:#E7E2D8;--soft:#F3EADF;--p:#0F6B5C;--p2:#0B4F44;--ok:#0F6B5C;--bad:#B23A2E;--hero:#1C1B19;--herotext:#F6F4EF}
+:root{--bg:#F6F4EF;--card:#fff;--text:#1C1B19;--muted:#89837A;--line:#E7E2D8;--soft:#F3EADF;--p:#0F6B5C;--p2:#0B4F44;--ok:#0F6B5C;--bad:#B23A2E;--hero:#1C1B19;--herotext:#F6F4EF;--shadow:0 1px 2px rgba(0,0,0,.04),0 10px 24px -10px rgba(0,0,0,.12)}
+body{font-variant-numeric:tabular-nums}
 body.theme-purple{--p:#7c3aed;--p2:#4c1d95}
 body.theme-green{--p:#059669;--p2:#064e3b}
 body.theme-orange{--p:#ea580c;--p2:#7c2d12}
@@ -25,13 +26,16 @@ body.dark{--bg:#15140F;--card:#1C1B19;--text:#F3EFE8;--muted:#A39C8E;--line:#2E2
 html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:var(--text);padding:14px;font-size:14px;line-height:1.5}
 h1,h2,h3,.login-title,.header-toko h1,.dash-card h2,.dashboard h2{font-family:'Space Grotesk',sans-serif}
-.container{max-width:1100px;margin:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.container{max-width:1100px;margin:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
 h2{font-size:18px;margin:16px 0 10px}
 button,input,select{width:100%;min-height:44px;padding:10px 14px;margin:5px 0;border-radius:12px;border:1px solid var(--line);font-size:14px;background:var(--card);color:var(--text)}
 input:focus,select:focus{outline:2px solid var(--p);border-color:var(--p)}
-button{border:0;color:#fff;font-weight:600;cursor:pointer;background:var(--p)}
+button{border:0;color:#fff;font-weight:600;cursor:pointer;background:var(--p);position:relative;overflow:hidden}
 button:active{opacity:.8}
 button:disabled{opacity:.5}
+.ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.2;transform:scale(0);animation:rippleAnim .55s ease-out;pointer-events:none}
+@keyframes rippleAnim{to{transform:scale(2.6);opacity:0}}
+@media (prefers-reduced-motion: reduce){.ripple{display:none}}
 .page{display:none}.page.active{display:block;animation:pageIn .22s ease}
 @keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @media (prefers-reduced-motion: reduce){.page.active{animation:none}}
@@ -73,7 +77,7 @@ button:disabled{opacity:.5}
 .page-head h2{margin:0;font-size:19px}
 table{border-radius:12px;overflow:hidden}
 tbody tr:nth-child(even) td{background:var(--soft)}
-.ruang-item{position:relative;padding-left:52px}
+.ruang-item{position:relative;padding-left:52px;box-shadow:var(--shadow)}
 .ruang-item::before{content:"🏠";position:absolute;left:14px;top:50%;transform:translateY(-50%);width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:15px;background:var(--card);border-radius:9px}
 .rekap-box h3{display:flex;align-items:center;gap:8px;font-size:15px}
 .empty-state{text-align:center;padding:36px 20px;color:var(--muted)}
@@ -83,7 +87,7 @@ tbody tr:nth-child(even) td{background:var(--soft)}
 .theme-btn{display:flex;flex-direction:column;align-items:center;gap:6px;background:none!important;color:var(--text);border:1px solid var(--line);padding:12px 6px;border-radius:14px;font-size:11.5px}
 .theme-btn .swatch{width:26px;height:26px;border-radius:999px}
 .dashboard{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
-.dash-card{padding:16px;border-radius:14px;background:var(--soft);border:1px solid var(--line);border-top:4px solid var(--p)}
+.dash-card{padding:16px;border-radius:14px;background:var(--soft);border:1px solid var(--line);border-top:4px solid var(--p);box-shadow:var(--shadow)}
 .dash-card h4{margin:0;font-size:11px;color:var(--muted);text-transform:uppercase}
 .dash-card h2{margin:6px 0 0;font-size:24px}
 .card-minus{border-top-color:var(--bad)}.card-minus h2{color:var(--bad)}
@@ -107,6 +111,11 @@ td input{margin:0;padding:5px;min-height:34px;min-width:60px;text-align:center}
 .mic-btn.listening{background:var(--bad);color:#fff;animation:micPulse 1s infinite}
 @keyframes micPulse{0%{opacity:1}50%{opacity:.45}100%{opacity:1}}
 .sel-minus{color:var(--bad);font-weight:700}.sel-plus{color:var(--ok);font-weight:700}
+td.sc.sel-minus{background:rgba(178,58,46,.08)}td.sc.sel-plus{background:rgba(15,107,92,.08)}
+.kategori-h3{position:relative;padding-bottom:9px;margin:20px 0 8px;font-size:14px}
+.kategori-h3::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:1.5px;background:linear-gradient(90deg,var(--p),transparent)}
+.avatar{width:44px;height:44px;border-radius:999px;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:'Space Grotesk',sans-serif;font-size:15px;flex-shrink:0}
+#pageProgress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--p);z-index:10000;opacity:0}
 .highlight-row td{background:#fef08a!important;color:#111}
 .rekap-box{margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line)}
 .rekap-box p{margin:6px 0;padding-bottom:6px;border-bottom:1px dashed var(--line)}
@@ -123,12 +132,13 @@ td input{margin:0;padding:5px;min-height:34px;min-width:60px;text-align:center}
 .theme-btn{margin:0;font-size:12px}
 .credit{margin-top:16px;padding:12px;border-radius:12px;background:var(--soft);text-align:center;font-size:12px;color:var(--muted)}
 .credit b{color:var(--p)}
-#toast{position:fixed;top:-80px;left:50%;transform:translateX(-50%);z-index:9999;padding:10px 20px;border-radius:12px;color:#fff;background:#0f172a;border-left:4px solid var(--ok);transition:top .3s;font-weight:600;font-size:13px;max-width:92%}
-#toast.show{top:16px}
+#toast{position:fixed;bottom:-80px;left:50%;transform:translateX(-50%);z-index:9999;padding:11px 22px;border-radius:999px;color:#fff;background:#1C1B19;box-shadow:var(--shadow);transition:bottom .4s cubic-bezier(.34,1.56,.64,1);font-weight:600;font-size:13px;max-width:92%}
+#toast.show{bottom:24px}
 @media(max-width:600px){body{padding:6px}.container{padding:14px}.dashboard{grid-template-columns:1fr}.theme-grid{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
+<div id="pageProgress"></div>
 <div id="toast"></div>
 <div class="container">
 
@@ -148,8 +158,9 @@ td input{margin:0;padding:5px;min-height:34px;min-width:60px;text-align:center}
 
 <div id="home" class="page active">
 <div class="header-toko"><img src="icon-rahil.png" alt=""><div><h1>SO RAHIL K792</h1><p>Alfamart Karbela 2 • Sistem Stock Opname</p></div></div>
-<div class="welcome">
-<div><p class="muted-label" id="greetingLabel">Selamat datang</p><h2>Halo, <b id="namaUser"></b></h2></div>
+<div class="welcome" style="align-items:center">
+<div class="avatar" id="avatarInisial">?</div>
+<div style="flex:1"><p class="muted-label" id="greetingLabel">Selamat datang</p><h2>Halo, <b id="namaUser"></b></h2></div>
 <div class="progress-chip"><span id="progressText">0/0 ruang</span><div class="progress-bar"><span id="progressFill" style="width:0%"></span></div></div>
 </div>
 <div class="menu-grid">
@@ -340,7 +351,44 @@ $("tutorial").innerHTML=[
 ["💾 Penyimpanan","Data tersimpan di browser. Lakukan Backup JSON secara berkala."]
 ].map(([h,p])=>`<h4>${h}</h4><p>${p}</p>`).join("");
 
+function pageProgressPlay(){
+ const pb=$("pageProgress");if(!pb)return;
+ pb.style.transition="none";pb.style.opacity="1";pb.style.width="15%";
+ requestAnimationFrame(()=>{
+  pb.style.transition="width .2s ease";pb.style.width="75%";
+  setTimeout(()=>{pb.style.width="100%";setTimeout(()=>{pb.style.transition="opacity .25s ease";pb.style.opacity="0";setTimeout(()=>{pb.style.width="0%"},250)},120)},160);
+ });
+}
+function animateNumber(el,target,formatter,duration=500){
+ if(!el)return;
+ target=Number(target)||0;
+ const t0=performance.now();
+ function tick(now){
+  const p=Math.min((now-t0)/duration,1),val=Math.round(target*p);
+  el.innerText=formatter?formatter(val):val;
+  if(p<1)requestAnimationFrame(tick);
+ }
+ requestAnimationFrame(tick);
+}
+function initialNama(nama){
+ if(!nama)return"?";
+ const b=nama.trim().split(/\s+/);
+ return(b[0][0]+(b[1]?b[1][0]:"")).toUpperCase();
+}
+document.addEventListener("click",e=>{
+ const btn=e.target.closest("button");
+ if(!btn||btn.disabled)return;
+ const r=btn.getBoundingClientRect(),size=Math.max(r.width,r.height),
+ span=document.createElement("span");
+ span.className="ripple";
+ span.style.width=span.style.height=size+"px";
+ span.style.left=((e.clientX||r.left+r.width/2)-r.left-size/2)+"px";
+ span.style.top=((e.clientY||r.top+r.height/2)-r.top-size/2)+"px";
+ btn.appendChild(span);
+ span.addEventListener("animationend",()=>span.remove());
+});
 function showMenu(m){
+ pageProgressPlay();
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  const t=$(m==="home"?"home":"menu"+m[0].toUpperCase()+m.slice(1));
  if(!t)return;
@@ -376,6 +424,7 @@ function cekLogin(){
  if(!userLogin)return;
  $("loginPage").style.display="none";$("mainApp").style.display="block";
  $("namaUser").innerText=userLogin.nama;
+ $("avatarInisial").innerText=initialNama(userLogin.nama);
  if(userLogin.role==="admin")$("adminPanel").style.display="block";
  tampilkanListUser();showMenu("home");
 }
@@ -516,7 +565,7 @@ function tampilkan(){
  [...new Set(ruangAktif.data.map(x=>x.kategori))].forEach(kat=>{
   const vis=ruangAktif.data.filter(x=>x.kategori===kat&&cocok(x,k));
   if(!vis.length)return;
-  html+=`<h3>📦 ${escapeHTML(kat)}</h3><table><tr><th>No</th><th>Kode</th><th>Nama</th><th>OH</th><th>Fisik</th><th>Harga</th><th>Selisih</th><th>Nilai</th><th>Aksi</th></tr>`;
+  html+=`<h3 class="kategori-h3">📦 ${escapeHTML(kat)}</h3><table><tr><th>No</th><th>Kode</th><th>Nama</th><th>OH</th><th>Fisik</th><th>Harga</th><th>Selisih</th><th>Nilai</th><th>Aksi</th></tr>`;
   vis.forEach((item,n)=>{
    const i=ruangAktif.data.indexOf(item),sel=selisih(item),cls=sel<0?"sel-minus":sel>0?"sel-plus":"",sid=i;
    html+=`<tr id="row-${sid}"><td>${n+1}</td><td>${escapeHTML(item.kode)}</td><td style="text-align:left">${escapeHTML(item.nama)}</td>
@@ -533,9 +582,9 @@ function tampilkan(){
 
 function updateDashboard(){
  const d=ruangAktif?.data||[],minus=d.filter(x=>selisih(x)<0);
- $("dashTotal2").innerText=d.length;
- $("dashMinus2").innerText=minus.length;
- $("dashRugi2").innerText=rp(minus.reduce((s,x)=>s+Math.abs(selisih(x))*N(x.harga),0));
+ animateNumber($("dashTotal2"),d.length);
+ animateNumber($("dashMinus2"),minus.length);
+ animateNumber($("dashRugi2"),minus.reduce((s,x)=>s+Math.abs(selisih(x))*N(x.harga),0),rp);
 }
 
 function tampilkanRekapSelisih(){
