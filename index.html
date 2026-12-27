@@ -38,6 +38,8 @@ input[type=checkbox]{width:20px;height:20px;min-height:auto;padding:0;margin:0;b
 .rak-check{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--muted);cursor:pointer;margin-bottom:10px}
 .rak-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .rak-fields input{margin:0}
+.raktipe-btn.active[data-tipe="minus"]{color:var(--bad)}
+.raktipe-btn.active[data-tipe="plus"]{color:var(--ok)}
 :focus-visible{outline:2px solid var(--p);outline-offset:2px}
 ::selection{background:var(--p);color:#fff}
 ::-webkit-scrollbar{width:8px;height:8px}
@@ -308,15 +310,19 @@ table{font-size:11px}
 </div>
 <div id="chkHarian">
 <input type="date" id="tanggalChecklist" onchange="renderChecklist()">
-<div class="progress-chip" style="width:100%;margin:10px 0 14px">
+<div class="progress-chip" style="width:100%;margin:10px 0 10px">
 <span id="chkProgressText">0/0 rak selesai</span>
 <div class="progress-bar" style="width:100%"><span id="chkProgressFill" style="width:0%"></span></div>
 </div>
-<div style="display:flex;gap:8px"><input id="namaRakBaru" placeholder="Contoh: Rak A1"><button class="btn-tambah" onclick="tambahRak()">➕ Tambah</button></div>
+<div class="total-rp-box" id="chkTotalHarian" style="margin:0 0 10px"></div>
+<button class="btn-wa" onclick="kirimChecklistWA()">📲 Kirim WA Checklist Hari Ini</button>
+<div style="display:flex;gap:8px;margin-top:6px"><input id="namaRakBaru" placeholder="Contoh: Rak A1"><button class="btn-tambah" onclick="tambahRak()">➕ Tambah</button></div>
+<input id="searchRak" placeholder="🔍 Cari rak..." oninput="renderChecklist()" style="margin-top:4px">
 <div id="listChecklistRak" style="margin-top:12px"></div>
 </div>
 <div id="chkBulanan" style="display:none">
 <input type="month" id="bulanRekap" onchange="renderRekapBulanan()">
+<button class="btn-wa" onclick="kirimRekapBulananWA()">📲 Kirim WA Rekap Bulan Ini</button>
 <div id="rekapBulananHasil" style="margin-top:10px"></div>
 </div>
 </div>
@@ -517,6 +523,15 @@ document.addEventListener("click",e=>{
  }
 });
 document.addEventListener("click",e=>{
+ const rt=e.target.closest(".raktipe-btn");
+ if(rt){
+  const rakId=rt.dataset.rak,tipe=rt.dataset.tipe;
+  rt.parentElement.querySelectorAll(".raktipe-btn").forEach(b=>b.classList.remove("active"));
+  rt.classList.add("active");
+  simpanChecklistField(rakId,"tipe",tipe);
+ }
+});
+document.addEventListener("click",e=>{
  const seg=e.target.closest(".seg-btn");
  if(seg){
   seg.parentElement.querySelectorAll(".seg-btn").forEach(b=>b.classList.remove("active"));
@@ -655,7 +670,7 @@ function keyChecklist(){return "rak_"+($("tanggalChecklist").value||todayStr())}
 function dataChecklistHariIni(){return JSON.parse(LS.getItem(keyChecklist()))||{}}
 function simpanChecklistField(rakId,field,value){
  const d=dataChecklistHariIni();
- d[rakId]=d[rakId]||{sudah:false,selisih:"0",pic:""};
+ d[rakId]=d[rakId]||{sudah:false,selisih:"0",tipe:"minus",pic:""};
  d[rakId][field]=value;
  LS.setItem(keyChecklist(),JSON.stringify(d));
  getar(10);updateChkProgress();
@@ -670,43 +685,92 @@ function updateChkProgress(){
  sudah=daftarRak.filter(r=>d[r.id]&&d[r.id].sudah).length;
  if($("chkProgressText"))$("chkProgressText").innerText=`${sudah}/${total} rak selesai`;
  if($("chkProgressFill"))$("chkProgressFill").style.width=(total?Math.round(sudah/total*100):0)+"%";
+ let totalMinus=0,totalPlus=0;
+ Object.values(d).forEach(v=>{
+  const n=N(v.selisih);if(!n)return;
+  if(v.tipe==="plus")totalPlus+=n;else totalMinus+=n;
+ });
+ if($("chkTotalHarian"))$("chkTotalHarian").innerHTML=`❌ Total Minus Hari Ini: <b>${rp(totalMinus)}</b>`+(totalPlus?`<br><span style="font-size:11px;opacity:.85">✅ Plus: ${rp(totalPlus)}</span>`:"");
+}
+function groupKeyRak(nama){
+ const m=nama.match(/^[A-Za-z]+/);
+ return m?m[0].toUpperCase():"LAINNYA";
 }
 function renderChecklist(){
  if(!$("tanggalChecklist").value)$("tanggalChecklist").valueAsDate=new Date();
- const d=dataChecklistHariIni();
- $("listChecklistRak").innerHTML=daftarRak.map(r=>{
-  const v=d[r.id]||{sudah:false,selisih:"0",pic:""};
-  return `<div class="rak-item ${v.sudah?"done":""}" id="rakItem-${r.id}">
+ const d=dataChecklistHariIni(),k=($("searchRak").value||"").toLowerCase().trim(),
+ tampil=daftarRak.filter(r=>!k||r.nama.toLowerCase().includes(k))
+  .map(r=>({r,v:d[r.id]||{sudah:false,selisih:"0",tipe:"minus",pic:""}}));
+ const grup={};
+ tampil.forEach(item=>{const g=groupKeyRak(item.r.nama);(grup[g]=grup[g]||[]).push(item)});
+ Object.values(grup).forEach(arr=>arr.sort((a,b)=>(a.v.sudah?1:0)-(b.v.sudah?1:0)));
+ const urutanGrup=Object.keys(grup).sort((a,b)=>a==="LAINNYA"?1:b==="LAINNYA"?-1:a.localeCompare(b));
+ const baris=({r,v})=>`<div class="rak-item ${v.sudah?"done":""}" id="rakItem-${r.id}">
 <div class="rak-item-top"><b>${escapeHTML(r.nama)}</b><button class="btn-danger" onclick="hapusRak(${r.id})">🗑️</button></div>
 <label class="rak-check"><input type="checkbox" ${v.sudah?"checked":""} onchange="simpanChecklistField(${r.id},'sudah',this.checked);$('rakItem-${r.id}').classList.toggle('done',this.checked)">Sudah SO hari ini</label>
+<div class="segmented" style="margin:0 0 10px">
+<button type="button" class="tab-btn raktipe-btn ${v.tipe!=="plus"?"active":""}" data-rak="${r.id}" data-tipe="minus">➖ Minus</button>
+<button type="button" class="tab-btn raktipe-btn ${v.tipe==="plus"?"active":""}" data-rak="${r.id}" data-tipe="plus">➕ Plus</button>
+</div>
 <div class="rak-fields">
-<input type="text" inputmode="numeric" placeholder="Selisih (Rp)" value="${v.selisih&&v.selisih!=="0"?rp(N(v.selisih)):""}" onchange="simpanSelisihRak(${r.id},this.value,this)">
+<input type="text" inputmode="numeric" placeholder="Nilai (Rp)" value="${v.selisih&&v.selisih!=="0"?rp(N(v.selisih)):""}" onchange="simpanSelisihRak(${r.id},this.value,this)">
 <input type="text" placeholder="Nama PIC" value="${escapeHTML(v.pic)}" onchange="simpanChecklistField(${r.id},'pic',this.value)">
 </div>
 </div>`;
- }).join("")||`<div class="empty-state"><span class="emoji">🗂️</span><p>Belum ada rak.<br>Tambahkan nama rak pertama di atas.</p></div>`;
+ let html="";
+ urutanGrup.forEach(g=>{html+=`<h3 class="kategori-h3">📦 ${escapeHTML(g)} (${grup[g].length})</h3>`+grup[g].map(baris).join("")});
+ $("listChecklistRak").innerHTML=html||(daftarRak.length?`<div class="empty-state"><span class="emoji">🔍</span><p>Rak "${escapeHTML(k)}" tidak ditemukan.</p></div>`:`<div class="empty-state"><span class="emoji">🗂️</span><p>Belum ada rak.<br>Tambahkan nama rak pertama di atas.</p></div>`);
  updateChkProgress();
 }
 function namaRakById(id){
  const r=daftarRak.find(x=>String(x.id)===String(id));
  return r?r.nama:"Rak #"+id+" (sudah dihapus)";
 }
-function renderRekapBulanan(){
- if(!$("bulanRekap").value){const d=new Date();$("bulanRekap").value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
- const bulan=$("bulanRekap").value,totals={};
+function hitungRekapBulanan(bulan){
+ const totals={};
  Object.keys(LS).filter(k=>k.startsWith("rak_")&&k.slice(4,11)===bulan).forEach(k=>{
   const data=JSON.parse(LS.getItem(k))||{};
   Object.keys(data).forEach(rakId=>{
-   const sel=N(data[rakId].selisih);
-   if(sel!==0)totals[rakId]=(totals[rakId]||0)+sel;
+   const v=data[rakId],n=N(v.selisih);
+   if(!n)return;
+   const signed=(v.tipe==="plus"?1:-1)*n;
+   totals[rakId]=(totals[rakId]||0)+signed;
   });
  });
- const arr=Object.entries(totals).map(([id,total])=>({id,nama:namaRakById(id),total})),
- minus=arr.filter(x=>x.total<0).sort((a,b)=>a.total-b.total).slice(0,15),
- plus=arr.filter(x=>x.total>0).sort((a,b)=>b.total-a.total).slice(0,5),
+ const arr=Object.entries(totals).map(([id,total])=>({id,nama:namaRakById(id),total}));
+ return{
+  minus:arr.filter(x=>x.total<0).sort((a,b)=>a.total-b.total).slice(0,15),
+  plus:arr.filter(x=>x.total>0).sort((a,b)=>b.total-a.total).slice(0,5)
+ };
+}
+function renderRekapBulanan(){
+ if(!$("bulanRekap").value){const d=new Date();$("bulanRekap").value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
+ const{minus,plus}=hitungRekapBulanan($("bulanRekap").value),
  blok=(cls,icon,judul,list)=>list.length?`<div class="rekap-box ${cls}"><h3><span>${icon}</span>${judul} (${list.length})</h3>${list.map((x,i)=>`<p>${i+1}. ${escapeHTML(x.nama)}<br>Total selisih bulan ini: <b>${x.total<0?"-":""}${rp(Math.abs(x.total))}</b></p>`).join("")}</div>`:"";
  const html=blok("rekap-minus","❌","TOP 15 SELISIH MINUS TERBESAR",minus)+blok("rekap-plus","✅","TOP 5 SELISIH PLUS TERBESAR",plus);
  $("rekapBulananHasil").innerHTML=html||`<div class="empty-state"><span class="emoji">✨</span><p>Belum ada data selisih tercatat di bulan ini.</p></div>`;
+}
+function kirimChecklistWA(){
+ const tgl=$("tanggalChecklist").value,d=dataChecklistHariIni(),
+ list=daftarRak.map(r=>({r,v:d[r.id]})).filter(x=>x.v&&N(x.v.selisih)>0);
+ if(!list.length){alert("Belum ada nilai selisih yang diisi hari ini.");return}
+ const totalMinus=list.filter(x=>x.v.tipe!=="plus").reduce((s,x)=>s+N(x.v.selisih),0),
+ totalPlus=list.filter(x=>x.v.tipe==="plus").reduce((s,x)=>s+N(x.v.selisih),0);
+ let pesan=`*CHECKLIST RAK - SO RAHIL K792*\nTanggal: ${tgl}\n\n`;
+ list.forEach((x,i)=>{pesan+=`${i+1}. ${x.r.nama} - ${x.v.tipe==="plus"?"PLUS":"MINUS"} ${rp(N(x.v.selisih))}${x.v.pic?` (PIC: ${x.v.pic})`:""}\n`});
+ pesan+=`\n❌ Total Minus: ${rp(totalMinus)}`;
+ if(totalPlus)pesan+=`\n✅ Total Plus: ${rp(totalPlus)}`;
+ pesan+="\n\n_Dibuat menggunakan SO RAHIL K792_";
+ window.open("https://wa.me/?text="+encodeURIComponent(pesan),"_blank");
+}
+function kirimRekapBulananWA(){
+ const bulan=$("bulanRekap").value||"",{minus,plus}=hitungRekapBulanan(bulan);
+ if(!minus.length&&!plus.length){alert("Belum ada data selisih bulan ini.");return}
+ let pesan=`*REKAP BULANAN CHECKLIST RAK - SO RAHIL K792*\nBulan: ${bulan}\n\n`;
+ if(minus.length){pesan+=`❌ TOP ${minus.length} SELISIH MINUS TERBESAR*\n`;minus.forEach((x,i)=>{pesan+=`${i+1}. ${x.nama} - ${rp(Math.abs(x.total))}\n`})}
+ if(plus.length){pesan+=`\n✅ TOP ${plus.length} SELISIH PLUS TERBESAR*\n`;plus.forEach((x,i)=>{pesan+=`${i+1}. ${x.nama} - ${rp(x.total)}\n`})}
+ pesan+="\n_Dibuat menggunakan SO RAHIL K792_";
+ window.open("https://wa.me/?text="+encodeURIComponent(pesan),"_blank");
 }
 function tambahRuang(){
  const nama=$("namaRuangBaru").value.trim();
