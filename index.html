@@ -153,6 +153,16 @@ td.sc.sel-minus{background:rgba(178,58,46,.08)}td.sc.sel-plus{background:rgba(15
 #splash.hide{opacity:0;visibility:hidden;pointer-events:none}
 .conn-dot{width:9px;height:9px;border-radius:999px;background:#22c55e;margin-left:auto;align-self:flex-start;margin-top:4px;box-shadow:0 0 0 3px rgba(34,197,94,.18);flex-shrink:0}
 .conn-dot.offline{background:#9CA3AF;box-shadow:0 0 0 3px rgba(156,163,175,.18)}
+.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:20000;opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease;padding:20px}
+.confirm-overlay.show{opacity:1;visibility:visible}
+.confirm-box{background:var(--card);border-radius:18px;padding:22px;max-width:320px;width:100%;box-shadow:var(--shadow);transform:translateY(10px) scale(.98);transition:transform .22s cubic-bezier(.34,1.56,.64,1)}
+.confirm-overlay.show .confirm-box{transform:translateY(0) scale(1)}
+.confirm-box p{margin:0 0 18px;font-size:14.5px;line-height:1.55;color:var(--text);white-space:pre-line;text-align:left}
+@keyframes shakeLogin{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
+.login-box.shake{animation:shakeLogin .4s}
+.segmented{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px;margin:5px 0}
+.seg-btn{flex:1;background:none;color:var(--muted);font-size:12.5px;font-weight:600;padding:9px 4px;border-radius:9px;min-height:auto;margin:0}
+.seg-btn.active{background:var(--card);color:var(--text);box-shadow:var(--shadow)}
 @media print{
 .bottom-nav,#pageProgress,#toast,#splash,.btn-back,.menu-grid,.search-box,#reader,#readerStatus,#voiceStatus,.credit,.header-toko,.welcome,#loginPage,.btn-danger,.btn-aksi,.btn-wa,.btn-pdf,.btn-tambah{display:none!important}
 body{background:#fff;color:#000;padding:0}
@@ -163,6 +173,27 @@ table{font-size:11px}
 </head>
 <body>
 <div id="splash"><img src="icon-rahil.png" alt=""><p>SO RAHIL K792</p></div>
+<div id="confirmOverlay" class="confirm-overlay">
+<div class="confirm-box">
+<p id="confirmText"></p>
+<div style="display:flex;gap:10px">
+<button type="button" id="confirmNo" class="btn-back" style="flex:1;min-height:44px">Batal</button>
+<button type="button" id="confirmYes" class="btn-danger" style="flex:1;min-height:44px;border-radius:12px;font-size:13px">Lanjutkan</button>
+</div>
+</div>
+</div>
+<div id="produkOverlay" class="confirm-overlay">
+<div class="confirm-box" style="text-align:left">
+<h3 style="margin:0 0 14px;font-size:16px">➕ Tambah Produk Manual</h3>
+<input id="inpKodeManual" placeholder="Kode Barang">
+<input id="inpNamaManual" placeholder="Nama Barang">
+<input id="inpKategoriManual" placeholder="Kategori">
+<div style="display:flex;gap:10px;margin-top:8px">
+<button type="button" id="produkBatal" class="btn-back" style="flex:1;min-height:44px">Batal</button>
+<button type="button" id="produkSimpan" class="btn-aksi" style="flex:1;min-height:44px">Simpan</button>
+</div>
+</div>
+</div>
 <div id="pageProgress"></div>
 <div id="toast"></div>
 <div class="container">
@@ -218,8 +249,13 @@ table{font-size:11px}
 <input id="kodeToko" value="K792/KARBELA2">
 <div style="display:flex;gap:8px">
 <input type="date" id="tanggalOpname" onchange="loadData()">
-<select id="pilihShift" onchange="loadData()"><option>SHIFT 1</option><option>SHIFT 2</option><option>SHIFT 3</option></select>
 </div>
+<div class="segmented" id="segShift">
+<button type="button" class="seg-btn active" data-val="SHIFT 1">Shift 1</button>
+<button type="button" class="seg-btn" data-val="SHIFT 2">Shift 2</button>
+<button type="button" class="seg-btn" data-val="SHIFT 3">Shift 3</button>
+</div>
+<select id="pilihShift" onchange="loadData()" style="display:none"><option>SHIFT 1</option><option>SHIFT 2</option><option>SHIFT 3</option></select>
 <input id="namaPIC" placeholder="👤 Nama PIC">
 <div class="search-box"><input id="searchBarang" placeholder="🔍 Cari Barang..." oninput="cariDebounce()"><button onclick="startScan()">📷</button><button onclick="startVoice()" id="btnVoice">🎙️</button></div>
 <div id="reader"></div><p id="readerStatus"></p>
@@ -413,6 +449,25 @@ function initialNama(nama){
  const b=nama.trim().split(/\s+/);
  return(b[0][0]+(b[1]?b[1][0]:"")).toUpperCase();
 }
+function konfirmasi(pesan){
+ return new Promise(resolve=>{
+  const ov=$("confirmOverlay");
+  $("confirmText").innerText=pesan;
+  ov.classList.add("show");
+  const onYes=()=>{selesai();resolve(true)},onNo=()=>{selesai();resolve(false)};
+  function selesai(){ov.classList.remove("show");$("confirmYes").removeEventListener("click",onYes);$("confirmNo").removeEventListener("click",onNo)}
+  $("confirmYes").addEventListener("click",onYes);
+  $("confirmNo").addEventListener("click",onNo);
+ });
+}
+document.addEventListener("click",e=>{
+ const seg=e.target.closest(".seg-btn");
+ if(seg){
+  seg.parentElement.querySelectorAll(".seg-btn").forEach(b=>b.classList.remove("active"));
+  seg.classList.add("active");
+  const sel=$("pilihShift");sel.value=seg.dataset.val;sel.dispatchEvent(new Event("change"));
+ }
+});
 document.addEventListener("click",e=>{
  const btn=e.target.closest("button");
  if(!btn||btn.disabled)return;
@@ -487,7 +542,13 @@ function cekLogin(){
 }
 function login(){
  const nik=$("inputNIK").value.trim(),pin=$("inputPIN").value.trim(),user=users.find(u=>u.nik===nik&&u.pin===pin);
- if(!user){$("loginError").innerText="❌ NIK atau PIN salah.";return}
+ if(!user){
+  $("loginError").innerText="❌ NIK atau PIN salah.";
+  $("loginPage").classList.add("shake");
+  setTimeout(()=>$("loginPage").classList.remove("shake"),400);
+  getar(20);
+  return;
+ }
  sessionStorage.setItem("userLogin",JSON.stringify(user));getar(15);cekLogin();
 }
 function logout(){sessionStorage.removeItem("userLogin");location.reload()}
@@ -518,7 +579,7 @@ function tambahUser(){
 function tampilkanListUser(){
  $("listUser").innerHTML="<h4>Daftar User</h4>"+users.map((u,i)=>`<div class="user-item"><span>${escapeHTML(u.nik)} - ${escapeHTML(u.nama)} ${u.role==="admin"?"👑":""}</span>${u.nik!=="ADMIN"?`<button class="btn-danger" onclick="hapusUser(${i})">Hapus</button>`:""}</div>`).join("");
 }
-function hapusUser(i){if(confirm("Hapus user ini?")){users.splice(i,1);simpanUsers();tampilkanListUser()}}
+async function hapusUser(i){if(await konfirmasi("Hapus user ini?")){users.splice(i,1);simpanUsers();tampilkanListUser()}}
 
 function tambahRuang(){
  const nama=$("namaRuangBaru").value.trim();
@@ -530,8 +591,8 @@ function tambahRuang(){
 function tampilkanRuang(){
  $("listRuang").innerHTML=daftarRuang.map(r=>`<div class="ruang-item"><div><b>${escapeHTML(r.nama)}</b><br><small>${r.data.length} Produk</small></div><div><button class="btn-aksi" onclick="bukaRuang(${r.id})">Buka</button> <button class="btn-danger" onclick="hapusRuang(${r.id})">🗑️</button></div></div>`).join("")||`<div class="empty-state"><span class="emoji">🗂️</span><p>Belum ada ruang SO.<br>Tambahkan ruang pertama di atas untuk mulai opname.</p></div>`;
 }
-function hapusRuang(id){
- if(!confirm("Yakin hapus ruang ini beserta datanya?"))return;
+async function hapusRuang(id){
+ if(!await konfirmasi("Yakin hapus ruang ini beserta datanya?"))return;
  daftarRuang=daftarRuang.filter(r=>r.id!==id);simpanRuang();tampilkanRuang();
 }
 function bukaRuang(id){
@@ -546,20 +607,27 @@ function bukaRuang(id){
 
 function tambahProdukManual(){
  if(!ruangAktif){alert("Pilih ruang terlebih dahulu!");return}
- let kode=prompt("Kode Barang:");if(!kode)return;kode=kode.trim();
+ $("inpKodeManual").value="";$("inpNamaManual").value="";$("inpKategoriManual").value="";
+ $("produkOverlay").classList.add("show");
+ setTimeout(()=>$("inpKodeManual").focus(),150);
+}
+function simpanProdukManual(){
+ const kode=$("inpKodeManual").value.trim(),nama=$("inpNamaManual").value.trim(),kategori=$("inpKategoriManual").value.trim();
+ if(!kode||!nama||!kategori){alert("Lengkapi semua kolom (Kode, Nama, Kategori)!");return}
  if(ruangAktif.data.some(x=>x.kode===kode)){alert("Kode sudah ada!");return}
- const nama=prompt("Nama Barang:");if(!nama)return;
- const kategori=prompt("Kategori:");if(!kategori)return;
  ruangAktif.data.push({kategori:kategori.toUpperCase(),kode,nama,oh:"0",fisik:"0",harga:"0"});
  simpanRuang();tampilkan();showToast("➕ Produk ditambahkan");
+ $("produkOverlay").classList.remove("show");
 }
-function hapusProduk(i){
- if(!confirm("Hapus "+ruangAktif.data[i].nama+"?"))return;
+$("produkSimpan").addEventListener("click",simpanProdukManual);
+$("produkBatal").addEventListener("click",()=>$("produkOverlay").classList.remove("show"));
+async function hapusProduk(i){
+ if(!await konfirmasi("Hapus "+ruangAktif.data[i].nama+"?"))return;
  ruangAktif.data.splice(i,1);simpanRuang();tampilkan();
 }
-function loadItems(tpl=templateShift,label="Template"){
+async function loadItems(tpl=templateShift,label="Template"){
  if(!ruangAktif){alert("Pilih ruang terlebih dahulu!");return}
- if(!confirm(`Tambahkan ${label} (${tpl.length} item) ke ruang ini? Data yang sudah ada tidak diganti.`))return;
+ if(!await konfirmasi(`Tambahkan ${label} (${tpl.length} item) ke ruang ini? Data yang sudah ada tidak diganti.`))return;
  const ada=new Set(ruangAktif.data.map(x=>x.kategori+"|"+x.kode)),
  baru=tpl.filter(x=>!ada.has(x.kategori+"|"+x.kode));
  ruangAktif.data.push(...JSON.parse(JSON.stringify(baru)));
@@ -810,11 +878,11 @@ function backupJSON(){
 function restoreJSON(ev){
  const f=ev.target.files[0];if(!f)return;
  const r=new FileReader();
- r.onload=()=>{
+ r.onload=async()=>{
   try{
    const d=JSON.parse(r.result);
    if(!Array.isArray(d.daftarRuang))throw 0;
-   if(!confirm("Data ruang & user saat ini akan ditimpa dengan isi backup. Lanjutkan?"))return;
+   if(!await konfirmasi("Data ruang & user saat ini akan ditimpa dengan isi backup. Lanjutkan?"))return;
    LS.setItem("daftar_ruang_so",JSON.stringify(d.daftarRuang));
    if(Array.isArray(d.users)&&d.users.length)LS.setItem("users_so",JSON.stringify(d.users));
    Object.keys(d.riwayat||{}).forEach(k=>LS.setItem(k,JSON.stringify(d.riwayat[k])));
@@ -857,8 +925,8 @@ function exportPDF(){
  showToast("📑 PDF berhasil dibuat");
 }
 
-function resetAplikasi(){
- if(!confirm("PERINGATAN!\n\nSemua ruang dan data SO lokal akan dihapus.\n\nLanjutkan?"))return;
+async function resetAplikasi(){
+ if(!await konfirmasi("PERINGATAN!\n\nSemua ruang dan data SO lokal akan dihapus.\n\nLanjutkan?"))return;
  LS.clear();sessionStorage.clear();location.reload();
 }
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&$("loginPage").style.display!=="none")login()});
