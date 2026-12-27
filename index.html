@@ -30,6 +30,14 @@ h1,h2,h3,.login-title,.header-toko h1,.dash-card h2,.dashboard h2{font-family:'S
 h2{font-size:18px;margin:16px 0 10px}
 button,input,select{width:100%;min-height:44px;padding:10px 14px;margin:5px 0;border-radius:12px;border:1px solid var(--line);font-size:14px;background:var(--card);color:var(--text)}
 input:focus,select:focus{outline:2px solid var(--p);border-color:var(--p)}
+input[type=checkbox]{width:20px;height:20px;min-height:auto;padding:0;margin:0;border-radius:5px;accent-color:var(--p)}
+.rak-item{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+.rak-item.done{border-left:4px solid var(--ok)}
+.rak-item-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.rak-item-top b{font-size:14.5px}
+.rak-check{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--muted);cursor:pointer;margin-bottom:10px}
+.rak-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rak-fields input{margin:0}
 :focus-visible{outline:2px solid var(--p);outline-offset:2px}
 ::selection{background:var(--p);color:#fff}
 ::-webkit-scrollbar{width:8px;height:8px}
@@ -161,8 +169,8 @@ td.sc.sel-minus{background:rgba(178,58,46,.08)}td.sc.sel-plus{background:rgba(15
 @keyframes shakeLogin{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
 .login-box.shake{animation:shakeLogin .4s}
 .segmented{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px;margin:5px 0}
-.seg-btn{flex:1;background:none;color:var(--muted);font-size:12.5px;font-weight:600;padding:9px 4px;border-radius:9px;min-height:auto;margin:0}
-.seg-btn.active{background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+.seg-btn,.tab-btn{flex:1;background:none;color:var(--muted);font-size:12.5px;font-weight:600;padding:9px 4px;border-radius:9px;min-height:auto;margin:0}
+.seg-btn.active,.tab-btn.active{background:var(--card);color:var(--text);box-shadow:var(--shadow)}
 @media print{
 .bottom-nav,#pageProgress,#toast,#splash,.btn-back,.menu-grid,.search-box,#reader,#readerStatus,#voiceStatus,.credit,.header-toko,.welcome,#loginPage,.btn-danger,.btn-aksi,.btn-wa,.btn-pdf,.btn-tambah{display:none!important}
 body{background:#fff;color:#000;padding:0}
@@ -223,6 +231,7 @@ table{font-size:11px}
 <button class="menu-card" onclick="showMenu('daftarRuang')"><span class="icon">🏠</span><span class="menu-text"><b>Daftar Ruang SO</b><small>Kelola ruang & produk</small></span></button>
 <button class="menu-card" onclick="showMenu('dashboard')"><span class="icon">📊</span><span class="menu-text"><b>Dashboard</b><small>Ringkasan hasil SO</small></span></button>
 <button class="menu-card" onclick="showMenu('laporan')"><span class="icon">📋</span><span class="menu-text"><b>Laporan & Rekap</b><small>Minus, plus & laporan</small></span><span class="menu-badge" id="badgeMinus">0</span></button>
+<button class="menu-card" onclick="showMenu('checklist')"><span class="icon">✅</span><span class="menu-text"><b>Checklist Rak</b><small>Checklist SO harian per rak</small></span></button>
 <button class="menu-card" onclick="showMenu('backup')"><span class="icon">💾</span><span class="menu-text"><b>Backup & Data</b><small>Simpan data SO</small></span></button>
 <button class="menu-card" onclick="showMenu('setting')"><span class="icon">⚙️</span><span class="menu-text"><b>Pengaturan</b><small>Tema, tutorial & tools</small></span></button>
 <button class="menu-card" onclick="logout()"><span class="icon">🚪</span><span class="menu-text"><b>Logout</b><small>Keluar dari aplikasi</small></span></button>
@@ -291,6 +300,27 @@ table{font-size:11px}
 <div id="totalSelisihRp" class="total-rp-box"></div>
 </div>
 
+<div id="menuChecklist" class="page">
+<div class="page-head"><button class="btn-back" onclick="showMenu('home')">← Kembali</button><h2>✅ Checklist Rak</h2></div>
+<div class="segmented">
+<button type="button" class="tab-btn active" data-view="harian">📆 Harian</button>
+<button type="button" class="tab-btn" data-view="bulanan">📊 Rekap Bulanan</button>
+</div>
+<div id="chkHarian">
+<input type="date" id="tanggalChecklist" onchange="renderChecklist()">
+<div class="progress-chip" style="width:100%;margin:10px 0 14px">
+<span id="chkProgressText">0/0 rak selesai</span>
+<div class="progress-bar" style="width:100%"><span id="chkProgressFill" style="width:0%"></span></div>
+</div>
+<div style="display:flex;gap:8px"><input id="namaRakBaru" placeholder="Contoh: Rak A1"><button class="btn-tambah" onclick="tambahRak()">➕ Tambah</button></div>
+<div id="listChecklistRak" style="margin-top:12px"></div>
+</div>
+<div id="chkBulanan" style="display:none">
+<input type="month" id="bulanRekap" onchange="renderRekapBulanan()">
+<div id="rekapBulananHasil" style="margin-top:10px"></div>
+</div>
+</div>
+
 <div id="menuBackup" class="page">
 <div class="page-head"><button class="btn-back" onclick="showMenu('home')">← Kembali</button><h2>💾 Backup & Data</h2></div>
 <button class="btn-aksi" onclick="exportExcel()">📤 Backup CSV</button>
@@ -353,6 +383,7 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=23").c
 
 let html5QrCode=null,keyAktif=null,ruangAktif=null,userLogin=null,timer=null,speechRec=null,lastFisikIndex=null,
 daftarRuang=JSON.parse(LS.getItem("daftar_ruang_so"))||[],
+daftarRak=JSON.parse(LS.getItem("daftar_rak_checklist"))||[],
 users=JSON.parse(LS.getItem("users_so"))||[{nik:"ADMIN",pin:"1234",nama:"ADMIN",role:"admin"}];
 
 const templateShift=[
@@ -475,6 +506,17 @@ function konfirmasi(pesan){
  });
 }
 document.addEventListener("click",e=>{
+ const tb=e.target.closest(".tab-btn[data-view]");
+ if(tb){
+  tb.parentElement.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+  tb.classList.add("active");
+  const view=tb.dataset.view;
+  $("chkHarian").style.display=view==="harian"?"block":"none";
+  $("chkBulanan").style.display=view==="bulanan"?"block":"none";
+  if(view==="bulanan")renderRekapBulanan();
+ }
+});
+document.addEventListener("click",e=>{
  const seg=e.target.closest(".seg-btn");
  if(seg){
   seg.parentElement.querySelectorAll(".seg-btn").forEach(b=>b.classList.remove("active"));
@@ -494,8 +536,8 @@ document.addEventListener("click",e=>{
  btn.appendChild(span);
  span.addEventListener("animationend",()=>span.remove());
 });
-const navGroup={home:"home",dashboard:"home",daftarRuang:"ruang",opname:"ruang",laporan:"laporan",backup:"lainnya",setting:"lainnya"},
-judulHalaman={home:"Beranda",daftarRuang:"Daftar Ruang",dashboard:"Dashboard",opname:"Input Opname",laporan:"Laporan & Rekap",backup:"Backup & Data",setting:"Pengaturan"};
+const navGroup={home:"home",dashboard:"home",daftarRuang:"ruang",opname:"ruang",laporan:"laporan",checklist:"ruang",backup:"lainnya",setting:"lainnya"},
+judulHalaman={home:"Beranda",daftarRuang:"Daftar Ruang",dashboard:"Dashboard",opname:"Input Opname",laporan:"Laporan & Rekap",checklist:"Checklist Rak",backup:"Backup & Data",setting:"Pengaturan"};
 function getar(ms=10){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
 function showMenu(m){
  pageProgressPlay();
@@ -509,6 +551,7 @@ function showMenu(m){
  if(m==="daftarRuang")tampilkanRuang();
  if(m==="dashboard")updateDashboard();
  if(m==="laporan")tampilkanRekapSelisih();
+ if(m==="checklist")renderChecklist();
  scrollTo(0,0);
 }
 function todayStr(){const d=new Date(),tz=d.getTimezoneOffset()*60000;return new Date(d-tz).toISOString().slice(0,10)}
@@ -595,6 +638,76 @@ function tampilkanListUser(){
 }
 async function hapusUser(i){if(await konfirmasi("Hapus user ini?")){users.splice(i,1);simpanUsers();tampilkanListUser()}}
 
+const simpanRak=()=>LS.setItem("daftar_rak_checklist",JSON.stringify(daftarRak));
+function tambahRak(){
+ const nama=$("namaRakBaru").value.trim();
+ if(!nama){alert("Isi nama rak!");return}
+ if(daftarRak.some(r=>r.nama.toLowerCase()===nama.toLowerCase())){alert("Rak sudah ada!");return}
+ daftarRak.push({id:Date.now(),nama});
+ simpanRak();$("namaRakBaru").value="";renderChecklist();showToast("✅ Rak ditambahkan");
+}
+async function hapusRak(id){
+ if(!await konfirmasi("Hapus rak ini dari checklist? Riwayat selisihnya juga ikut hilang dari daftar."))return;
+ daftarRak=daftarRak.filter(r=>r.id!==id);
+ simpanRak();renderChecklist();
+}
+function keyChecklist(){return "rak_"+($("tanggalChecklist").value||todayStr())}
+function dataChecklistHariIni(){return JSON.parse(LS.getItem(keyChecklist()))||{}}
+function simpanChecklistField(rakId,field,value){
+ const d=dataChecklistHariIni();
+ d[rakId]=d[rakId]||{sudah:false,selisih:"0",pic:""};
+ d[rakId][field]=value;
+ LS.setItem(keyChecklist(),JSON.stringify(d));
+ getar(10);updateChkProgress();
+}
+function simpanSelisihRak(rakId,rawValue,inputEl){
+ const angka=N(String(rawValue).replace(/[^0-9]/g,""));
+ simpanChecklistField(rakId,"selisih",String(angka));
+ inputEl.value=angka?rp(angka):"";
+}
+function updateChkProgress(){
+ const d=dataChecklistHariIni(),total=daftarRak.length,
+ sudah=daftarRak.filter(r=>d[r.id]&&d[r.id].sudah).length;
+ if($("chkProgressText"))$("chkProgressText").innerText=`${sudah}/${total} rak selesai`;
+ if($("chkProgressFill"))$("chkProgressFill").style.width=(total?Math.round(sudah/total*100):0)+"%";
+}
+function renderChecklist(){
+ if(!$("tanggalChecklist").value)$("tanggalChecklist").valueAsDate=new Date();
+ const d=dataChecklistHariIni();
+ $("listChecklistRak").innerHTML=daftarRak.map(r=>{
+  const v=d[r.id]||{sudah:false,selisih:"0",pic:""};
+  return `<div class="rak-item ${v.sudah?"done":""}" id="rakItem-${r.id}">
+<div class="rak-item-top"><b>${escapeHTML(r.nama)}</b><button class="btn-danger" onclick="hapusRak(${r.id})">🗑️</button></div>
+<label class="rak-check"><input type="checkbox" ${v.sudah?"checked":""} onchange="simpanChecklistField(${r.id},'sudah',this.checked);$('rakItem-${r.id}').classList.toggle('done',this.checked)">Sudah SO hari ini</label>
+<div class="rak-fields">
+<input type="text" inputmode="numeric" placeholder="Selisih (Rp)" value="${v.selisih&&v.selisih!=="0"?rp(N(v.selisih)):""}" onchange="simpanSelisihRak(${r.id},this.value,this)">
+<input type="text" placeholder="Nama PIC" value="${escapeHTML(v.pic)}" onchange="simpanChecklistField(${r.id},'pic',this.value)">
+</div>
+</div>`;
+ }).join("")||`<div class="empty-state"><span class="emoji">🗂️</span><p>Belum ada rak.<br>Tambahkan nama rak pertama di atas.</p></div>`;
+ updateChkProgress();
+}
+function namaRakById(id){
+ const r=daftarRak.find(x=>String(x.id)===String(id));
+ return r?r.nama:"Rak #"+id+" (sudah dihapus)";
+}
+function renderRekapBulanan(){
+ if(!$("bulanRekap").value){const d=new Date();$("bulanRekap").value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
+ const bulan=$("bulanRekap").value,totals={};
+ Object.keys(LS).filter(k=>k.startsWith("rak_")&&k.slice(4,11)===bulan).forEach(k=>{
+  const data=JSON.parse(LS.getItem(k))||{};
+  Object.keys(data).forEach(rakId=>{
+   const sel=N(data[rakId].selisih);
+   if(sel!==0)totals[rakId]=(totals[rakId]||0)+sel;
+  });
+ });
+ const arr=Object.entries(totals).map(([id,total])=>({id,nama:namaRakById(id),total})),
+ minus=arr.filter(x=>x.total<0).sort((a,b)=>a.total-b.total).slice(0,15),
+ plus=arr.filter(x=>x.total>0).sort((a,b)=>b.total-a.total).slice(0,5),
+ blok=(cls,icon,judul,list)=>list.length?`<div class="rekap-box ${cls}"><h3><span>${icon}</span>${judul} (${list.length})</h3>${list.map((x,i)=>`<p>${i+1}. ${escapeHTML(x.nama)}<br>Total selisih bulan ini: <b>${x.total<0?"-":""}${rp(Math.abs(x.total))}</b></p>`).join("")}</div>`:"";
+ const html=blok("rekap-minus","❌","TOP 15 SELISIH MINUS TERBESAR",minus)+blok("rekap-plus","✅","TOP 5 SELISIH PLUS TERBESAR",plus);
+ $("rekapBulananHasil").innerHTML=html||`<div class="empty-state"><span class="emoji">✨</span><p>Belum ada data selisih tercatat di bulan ini.</p></div>`;
+}
 function tambahRuang(){
  const nama=$("namaRuangBaru").value.trim();
  if(!nama){alert("Isi nama ruang!");return}
